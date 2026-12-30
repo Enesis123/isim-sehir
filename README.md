@@ -33,3 +33,9 @@ Kategori ekle, sil, sırala. Liste hakemin cihazında saklanır ve odadaki herke
 ## Teknik
 
 `index.html` oyunun tamamı. Bağlantı [PeerJS](https://peerjs.com) (MIT, `peerjs.min.js`) ile WebRTC üzerinden kurulur; eşleşme için PeerJS'in ücretsiz genel sunucusu kullanılır.
+
+## Mahallede Vampir Var
+
+Aynı repoda ikinci oyun (`vampir/`): 3-8 kişilik, evli ve animasyonlu gizli rol oyunu. Boş evlere bilgisayar komşular yerleşir. Karakter ve ev çizimleri bu oyuna özeldir.
+
+Oyna: https://enesis123.github.io/isim-sehir/vampir/
