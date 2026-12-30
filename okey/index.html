@@ -200,7 +200,9 @@ const bosTur=()=>biri(TUR.map((_,i)=>i).filter(i=>!S?.oy?.some(x=>x?.tur===i)));
 const botYap=()=>({ad:biri(BOTAD.filter(a=>!S.oy.some(x=>x?.ad===a))),bot:true,kimlik:null,tur:bosTur(),puan:0,el:[],atilan:[],acti:null,ceza:0});
 function basla(){S.oy.forEach(p=>{p.puan=0;p.gecmis=[]});S.elNo=0;S.baslayan=Math.floor(Math.random()*4);dagit()}
 function dagit(){
-  let d=karis(Array.from({length:106},(_,i)=>i));const gi=d.findIndex(x=>!sahte(x)),g=d.splice(gi,1)[0];
+  let d=karis(Array.from({length:106},(_,i)=>i));let sonlar=[];try{sonlar=JSON.parse(localStorage.getItem("okeySonlar"))||[]}catch{}
+  // Son 5 elde okey olan sayılar tekrar gelmesin
+  const g=d.splice(d.findIndex(x=>!sahte(x)&&!sonlar.includes(ham(x).s%13+1)),1)[0];try{localStorage.setItem("okeySonlar",JSON.stringify([...sonlar,ham(g).s%13+1].slice(-5)))}catch{}
   S.gosterge=g;S.ok={r:ham(g).r,s:ham(g).s%13+1};OK=S.ok;S.elNo++;S.tur=0;S.yer=[];S.aldi=null;S.faz="oyun";S.sonuc=null;S.olay=null;
   S.oy.forEach((p,i)=>Object.assign(p,{el:d.splice(0,i===S.baslayan?22:21),atilan:[],acti:null,acmaTur:-1,ceza:0,yeniTas:null}));
   S.deste=d;S.sira=S.baslayan;S.asama="at";sureKur();hepsine();
