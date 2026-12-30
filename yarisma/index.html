@@ -51,6 +51,7 @@ input,select{width:100%;height:48px;padding:0 14px;border:2px solid var(--cizgi)
 .sonucYazi{font-size:19px;font-weight:800}.arti{color:#74e0a3}.eksi{color:#ff9b96}
 #merdiven{display:none}
 details summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
+.hizli{transform-box:fill-box;transform-origin:center;animation:pat .4s cubic-bezier(.3,1.8,.5,1)}@keyframes pat{from{transform:scale(0)}}
 /* sahne */
 .isik{transform-origin:50% 0;transform-box:fill-box;animation:tara 7s ease-in-out infinite alternate}.isik:nth-child(2){animation-delay:-3s;animation-duration:9s}
 @keyframes tara{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
@@ -223,6 +224,7 @@ const BANKA=[
 ["Elektronu kim keşfetti?", "J. J. Thomson", "Ernest Rutherford", "Niels Bohr", "John Dalton"],
 ["Friglerin başkenti neresiydi?", "Gordion", "Hattuşa", "Sardes", "Efes"]]];
 const ODUL=[5000,10000,15000,20000,30000,40000,60000,80000,100000,140000,200000,300000]; // toplam 1.000.000
+const HIZ=[.5,.25]; // en hızlı doğru bilen +%50, ikinci +%25
 const ENCOK=4,HARF="ABCD",JOKER={yari:"Yarı yarıya",cift:"Çift cevap",seyirci:"Seyirciye sor"};
 const zorluk=no=>no<4?0:no<8?1:2,SURE=[20,25,30];
 const tl=n=>n.toLocaleString("tr-TR")+" ₺";
@@ -231,7 +233,7 @@ const kendi=()=>{const k=yerel.al("yarisSoru");return Array.isArray(k)?k:[]};
 let S=null,K=null,V=null,sureBitis=0,sureTop=1;
 const BEN={open:true,send(m){if(m.t==="gor")goster(m.v)},close(){}};
 const benim=()=>S?.oy.find(p=>p.kimlik==="ev"),bagliMi=p=>!!p.conn;
-const yeniOyuncu=(ad,kimlik,tur)=>({ad,kimlik,tur,puan:0,secim:[],kilit:false,gizli:[],cift:false,anket:null,joker:{yari:true,cift:true,seyirci:true},kazanc:0,bilen:0});
+const yeniOyuncu=(ad,kimlik,tur)=>({ad,kimlik,tur,puan:0,secim:[],kilit:false,gizli:[],cift:false,anket:null,joker:{yari:true,cift:true,seyirci:true},kazanc:0,bonus:0,an:0,bilen:0});
 
 function soruSec(){
   let kul=yerel.al("yarisKul")||[];const cikan=[];
@@ -247,12 +249,13 @@ function soruSec(){
 function basla(){S.sorular=soruSec();S.no=-1;S.oy=S.oy.filter(bagliMi);S.oy.forEach(p=>Object.assign(p,yeniOyuncu(p.ad,p.kimlik,p.tur)));sonraki()}
 function sonraki(){
   if(S.no+1>=ODUL.length){S.faz="son";S.bitis=0;return hepsine()}
-  S.no++;S.oy.forEach(p=>Object.assign(p,{secim:[],kilit:false,gizli:[],cift:false,anket:null,kazanc:0}));
+  S.no++;S.oy.forEach(p=>Object.assign(p,{secim:[],kilit:false,gizli:[],cift:false,anket:null,kazanc:0,bonus:0,an:0}));
   S.faz="soru";S.sn=SURE[zorluk(S.no)];S.bitis=Date.now()+S.sn*1000;hepsine();
 }
 function coz(){
   const q=S.sorular[S.no],o=ODUL[S.no];
-  S.oy.forEach(p=>{const ok=p.secim.includes(q.d);if(ok)p.bilen++;const once=p.puan;p.puan=!p.secim.length?p.puan:ok?p.puan+o:Math.max(0,p.puan-o/2);p.kazanc=p.puan-once});
+  S.oy.filter(p=>p.kilit&&p.secim.includes(q.d)).sort((a,b)=>a.an-b.an).slice(0,HIZ.length).forEach((p,i)=>p.bonus=o*HIZ[i]);
+  S.oy.forEach(p=>{const ok=p.secim.includes(q.d);if(ok)p.bilen++;const once=p.puan;p.puan=!p.secim.length?p.puan:ok?p.puan+o+p.bonus:Math.max(0,p.puan-o/2);p.kazanc=p.puan-once});
   S.faz="cevap";S.sn=8;S.bitis=Date.now()+8000;hepsine();
 }
 function ilerle(){S.faz==="soru"?coz():S.faz==="cevap"&&sonraki()}
@@ -266,7 +269,7 @@ function komut(p,m){
   else if(S.faz!=="soru"||p.kilit||Date.now()>S.bitis+300)return;
   else if(m.t==="sec"&&Array.isArray(m.s)){
     const s=[...new Set(m.s)].filter(i=>Number.isInteger(i)&&i>=0&&i<4&&!p.gizli.includes(i)).slice(0,p.cift?2:1);
-    p.secim=s;if(m.kilit&&s.length)p.kilit=true}
+    p.secim=s;if(m.kilit&&s.length){p.kilit=true;p.an=Date.now()}}
   else if(m.t==="joker"&&Object.hasOwn(JOKER,m.j)&&p.joker[m.j]){
     const q=S.sorular[S.no];p.joker[m.j]=false;
     if(m.j==="yari"){p.gizli=karis([0,1,2,3].filter(i=>i!==q.d)).slice(0,2);p.secim=p.secim.filter(i=>!p.gizli.includes(i));if(p.anket)p.anket=anketYap(q,p)}
@@ -277,7 +280,7 @@ function komut(p,m){
 function gorunum(p){
   const f=S.faz,q=S.sorular?.[S.no],ac=f==="cevap";
   return{faz:f,kod:S.kod,evSahibi:p.kimlik==="ev",ben:S.oy.indexOf(p),no:S.no??0,sn:S.sn,kalan:S.bitis?Math.max(0,S.bitis-Date.now()):0,
-    kisi:S.oy.map(x=>({ad:x.ad,tur:x.tur,puan:x.puan,var:bagliMi(x),kilit:x.kilit,bilen:x.bilen,...(ac?{secim:x.secim,kazanc:x.kazanc}:{})})),
+    kisi:S.oy.map(x=>({ad:x.ad,tur:x.tur,puan:x.puan,var:bagliMi(x),kilit:x.kilit,bilen:x.bilen,...(ac?{secim:x.secim,kazanc:x.kazanc,bonus:x.bonus}:{})})),
     ...(f==="soru"||ac?{soru:q.s,siklar:q.c,secim:p.secim,kilit:p.kilit,gizli:p.gizli,cift:p.cift,anket:p.anket,joker:p.joker,dogru:ac?q.d:null}:{})};
 }
 function hepsine(){S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla()}
@@ -374,7 +377,7 @@ function goster(v){
   v.kisi.forEach((k,i)=>{const g=$("sahne").querySelector(`[data-k="${i}"]`),c=(a,d)=>g.classList.toggle(a,!!d);
     g.querySelector(".kursuAd").textContent=k.ad;paraYaz(g,i,k.puan);c("ben",i===v.ben);c("kopuk",!k.var);c("hazir",v.faz==="soru"&&k.kilit);
     const ok=k.secim?.includes(v.dogru),enb=Math.max(...v.kisi.map(x=>x.puan));c("sevin",(v.faz==="cevap"&&ok)||(v.faz==="son"&&k.puan===enb));c("uzul",v.faz==="cevap"&&!ok);
-    const x=45+i*90,b=g.querySelector(".balon");b.innerHTML=v.faz==="cevap"?`<circle cx="${x+28}" cy="82" r="14" fill="${!k.secim.length?"#a9c5c6":ok?"#5fd694":"#ff8d88"}"/><text class="cevapH" x="${x+28}" y="88" ${k.secim.length>1?'style="font-size:12px"':""}>${k.secim.length?k.secim.map(n=>HARF[n]).join("/"):"–"}</text>`:""});
+    const x=45+i*90,b=g.querySelector(".balon");b.innerHTML=v.faz==="cevap"?`<circle cx="${x+28}" cy="82" r="14" fill="${!k.secim.length?"#a9c5c6":ok?"#5fd694":"#ff8d88"}"/><text class="cevapH" x="${x+28}" y="88" ${k.secim.length>1?'style="font-size:12px"':""}>${k.secim.length?k.secim.map(n=>HARF[n]).join("/"):"–"}</text>${k.bonus?`<g class="hizli"><rect x="${x+8}" y="53" width="36" height="15" rx="7.500" fill="#ffcc4d"/><text x="${x+26}" y="64.500" text-anchor="middle" font-size="10.500" font-weight="800" fill="#1d1a16">+%${k.bonus/ODUL[v.no]*100}</text></g>`:""}`:""});
   document.querySelector("#app").classList.toggle("oyunda",["soru","cevap"].includes(v.faz));
   $("merdiven").replaceChildren(...ODUL.map((o,i)=>{const l=el("li",i===v.no?"simdi":i<v.no?"gecti":"");l.append(el("span","",i+1),el("span","",tl(o)));return l}));
   if(panelde&&v.faz==="lobi")return;panelde=false;
@@ -404,7 +407,7 @@ function panelCiz(v){
       b.append(el("i","",HARF[i]),el("span","",x));if(v.anket&&!ac)b.append(el("em","","%"+v.anket[i]));b.disabled=ac||v.kilit||v.gizli.includes(i);b.setAttribute("aria-pressed",sec);
       b.onclick=()=>{let s=V.secim;s=V.cift?(s.includes(i)?s.filter(y=>y!==i):[...s,i].slice(-2)):[i];gonder({t:"sec",s})};g.append(b)});
     ic.push(g);
-    if(ac){const k=ben.kazanc,p=el("p","sonucYazi "+(k>0?"arti":k<0?"eksi":""),!v.secim.length?"Boş bıraktın, paran aynı.":v.secim.includes(v.dogru)?`Doğru! +${tl(k)}`:k?`Yanlış. −${tl(-k)}`:"Yanlış. Kaybedecek paran yoktu.");p.setAttribute("role","status");ic.push(p)}
+    if(ac){const k=ben.kazanc,p=el("p","sonucYazi "+(k>0?"arti":k<0?"eksi":""),!v.secim.length?"Boş bıraktın, paran aynı.":v.secim.includes(v.dogru)?ben.bonus?`Doğru! +${tl(k-ben.bonus)}, hız bonusu +${tl(ben.bonus)}`:`Doğru! +${tl(k)}`:k?`Yanlış. −${tl(-k)}`:"Yanlış. Kaybedecek paran yoktu.");p.setAttribute("role","status");ic.push(p)}
     else{
       const bek=v.kisi.filter(k=>k.var&&!k.kilit).map(k=>k.ad),b=dugme(v.kilit?(bek.length?`Bekleniyor: ${bek.join(", ")}`:"Cevaplar geldi"):v.cift&&v.secim.length<2?"İki şık seçebilirsin, kilitle":"Cevabı kilitle","ana",()=>gonder({t:"sec",s:V.secim,kilit:true}));b.disabled=v.kilit||!v.secim.length;ic.push(b);
       const j=el("div","jokerler");Object.entries(JOKER).forEach(([a,ad])=>{const acik=(a==="yari"&&v.gizli.length)||(a==="cift"&&v.cift)||(a==="seyirci"&&v.anket),x=dugme(ad,acik?"acik":"",()=>gonder({t:"joker",j:a}));x.disabled=!v.joker[a]||v.kilit;j.append(x)});ic.push(j);
@@ -416,7 +419,7 @@ function panelCiz(v){
 }
 function sureYaz(){const e=$("sure");if(!e||!V)return;const k=Math.max(0,sureBitis-Date.now());e.textContent=Math.ceil(k/1000);e.style.setProperty("--oran",Math.min(100,k/sureTop*100)+"%");e.classList.toggle("az",V.faz==="soru"&&k<=5000)}
 function kurallar(){const d=el("details"),u=el("ul");d.append(el("summary","","Nasıl oynanır?"),u);
-  ["En fazla 4 kişi yarışır. Herkes aynı soruyu aynı anda görür.","12 soru var, gittikçe zorlaşır ve ödül büyür. Hepsini bilen 1.000.000 ₺ oyun parası toplar.","Doğru cevap sorunun ödülünü kazandırır. Yanlış cevap yarısını kaybettirir. Boş bırakan kaybetmez.","Kimse elenmez. Herkes kilitleyince süre beklenmez.","Üç jokerin var, her birini bir kez kullanırsın. Çift cevapta iki şık seçersin, biri doğruysa kazanırsın. Seyirci her zaman haklı değildir."].forEach(x=>u.append(el("li","",x)));return d}
+  ["En fazla 4 kişi yarışır. Herkes aynı soruyu aynı anda görür.","12 soru var, gittikçe zorlaşır ve ödül büyür. Hepsini bilen en az 1.000.000 ₺ oyun parası toplar.","Doğru cevap sorunun ödülünü kazandırır. Yanlış cevap yarısını kaybettirir. Boş bırakan kaybetmez.","Hızlı ol: doğru bilenlerden cevabını ilk kilitleyen +%50, ikinci +%25 bonus alır. Kilitlemeyen bonus alamaz.","Kimse elenmez. Herkes kilitleyince süre beklenmez.","Üç jokerin var, her birini bir kez kullanırsın. Çift cevapta iki şık seçersin, biri doğruysa kazanırsın. Seyirci her zaman haklı değildir."].forEach(x=>u.append(el("li","",x)));return d}
 function giris(){
   V=null;sImza="";$("bar").hidden=true;$("app").classList.remove("oyunda");sahneKur([0,3,5,8].map((t,i)=>({ad:["Lokum","Turşu","Fıstık","Ponçik"][i],tur:t})));
   ["Lokum","Turşu","Fıstık","Ponçik"].forEach((a,i)=>{const g=$("sahne").querySelector(`[data-k="${i}"]`);g.querySelector(".kursuAd").textContent=a;g.querySelector(".para").textContent=tl([250000,80000,500000,1000000][i])});
