@@ -39,3 +39,9 @@ Kategori ekle, sil, sırala. Liste hakemin cihazında saklanır ve odadaki herke
 Aynı repoda ikinci oyun (`vampir/`): 3-8 kişilik, evli ve animasyonlu gizli rol oyunu. Boş evlere bilgisayar komşular yerleşir. Karakter ve ev çizimleri bu oyuna özeldir.
 
 Oyna: https://enesis123.github.io/isim-sehir/vampir/
+
+## Milyonluk Sahne
+
+Üçüncü oyun (`yarisma/`): en fazla 4 kişilik, şıklı bilgi yarışması. 12 soru, 3 joker, kendi sorularını ekleme.
+
+Oyna: https://enesis123.github.io/isim-sehir/yarisma/
