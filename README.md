@@ -11,6 +11,8 @@ Oyna: https://enesis123.github.io/isim-sehir/
 3. Hakem harfi seçer ya da rastgele başlatır. İlk bitiren olunca son 10 saniye başlar.
 4. Hakem cevaplara dokunarak onaylar ya da iptal eder, sonra puanları açıklar.
 
+Hakem de oynar. Sadece yönetmek isterse oda ekranında **Ben oynamayayım, sadece hakem olayım** düğmesine basar.
+
 Hakemin sayfası oyun boyunca açık kalmalı, çünkü odayı o telefon tutar. Sayfa yenilenirse oda ve puanlar geri gelir.
 
 Odasız da oynanır: bilgisayara karşı ya da tek telefonda sırayla.

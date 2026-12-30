@@ -79,7 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <p class="hata" id="girisHata" role="alert" hidden></p>
   <div id="kurAlan">
     <button class="ana" id="odaKur">Oda kur, hakem ol</button>
-    <p class="soluk" style="margin-top:8px">Harfi sen seçersin, cevapları sen onaylarsın.</p>
+    <p class="soluk" style="margin-top:8px">Harfi sen seçersin, cevapları sen onaylarsın. İstersen sen de oynarsın.</p>
     <button class="ikinci" data-admin>Admin paneli</button>
     <p class="ayrac">Ya da bir odaya katıl</p></div>
   <form id="katilForm" class="isimler" autocomplete="off">
@@ -98,6 +98,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="ikinci" id="davet" style="margin:0 0 20px">Davet linkini paylaş</button>
   <p class="ayrac" id="kisiBaslik" style="margin-top:0"></p>
   <div class="liste" id="kisiler"></div>
+  <button class="ikinci" id="benOyna" style="margin:0 0 20px"></button>
   <fieldset><legend>Süre</legend><div class="sec">
     <label><input type="radio" name="hsure" value="60"><span>60 sn</span></label>
     <label><input type="radio" name="hsure" value="90" checked><span>90 sn</span></label>
@@ -287,7 +288,7 @@ function bitir(){
   if($("oyun").hidden)return;
   clearInterval(sayac);document.activeElement?.blur();
   const yaz=okuCevap();
-  if(o.online){o.son=yaz;cevapGonder(yaz,true);return bekleGoster("Cevapların gitti","Herkes bitirince hakem değerlendirecek.")}
+  if(o.online){o.son=yaz;cevapGonder(yaz,true);if(R)return ekran("izle");return bekleGoster("Cevapların gitti","Herkes bitirince hakem değerlendirecek.")}
   o.cevap.push(yaz);
   if(o.bot)o.cevap.push(o.kat.map(k=>{const l=kelimeler(o.harf,k);return Math.random()<[.5,.75,.95][o.zor]?l[Math.floor(Math.random()*l.length)]:""}));
   else if(++o.kim<o.ad.length)return siraGoster();
@@ -349,6 +350,9 @@ const ONEK="isim-sehir-artist-",ENCOK=12,BOS=()=>(R?.kat||KAT).map(()=>"");
 const peerAyar=()=>window.PEER_AYAR||{};
 let R=null; // hakemken oda
 let K=null; // oyuncuyken bağlantı
+const BEN={open:true,send(){},close(){}}; // hakem de oynarken kendi "bağlantısı"
+const benKisi=()=>({ad:$("kAd").value.trim().slice(0,14)||"Hakem",kimlik:"hakem",puan:0,cevap:BOS(),bitti:false,conn:BEN,son:Infinity});
+let hSayac=null;
 const depo={al(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},yaz(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const kodUret=(n=5)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>"ABCDEFGHKLMNPRSTUVYZ23456789"[x%28]).join("");
 const yolla=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
@@ -360,6 +364,8 @@ function odaAc(eski){
   if(!window.Peer)return hataYaz("Bağlantı kütüphanesi yüklenmedi. Sayfayı yenile.");
   R={kod:eski?.kod||kodUret(),no:eski?.no||0,tur:eski?.tur||0,kul:eski?.kul||[],faz:"lobi",
     oy:(eski?.oy||[]).map(p=>({...p,conn:null,son:0,cevap:BOS(),bitti:false}))};
+  if(!eski)R.oy.push(benKisi());
+  const b=R.oy.find(p=>p.kimlik==="hakem");if(b){b.conn=BEN;b.son=Infinity}
   hakemPeer();hakemGoster();uyanikTut();
 }
 function odaSakla(){depo.yaz("isimSehirOda",R&&{kod:R.kod,no:R.no,tur:R.tur,kul:R.kul,oy:R.oy.map(({ad,kimlik,puan})=>({ad,kimlik,puan}))})}
@@ -378,9 +384,9 @@ const lobiMesaj=()=>({t:"lobi",oy:R.oy.map(p=>({ad:p.ad,puan:p.puan,var:!!p.conn
 const turMesaj=()=>({t:"tur",kat:R.kat,no:R.no,tur:R.tur,harf:R.harf,kalan:Math.max(0,R.bitis-Date.now())});
 function hakemMesaj(c,m){
   if(m.t==="kat"){
-    const kimlik=String(m.kimlik||"").slice(0,40);let p=R.oy.find(x=>x.kimlik===kimlik);
+    const kimlik=String(m.kimlik||"").slice(0,40);let p=kimlik==="hakem"?null:R.oy.find(x=>x.kimlik===kimlik);
     if(!p){
-      if(!kimlik||R.oy.length>=ENCOK)return yolla(c,{t:"atildi",neden:"Oda dolu."});
+      if(!kimlik||kimlik==="hakem"||R.oy.length>=ENCOK)return yolla(c,{t:"atildi",neden:"Oda dolu."});
       const kok=String(m.ad||"").trim().slice(0,14)||"Oyuncu";let ad=kok,i=2;
       while(R.oy.some(x=>kucuk(x.ad)===kucuk(ad)))ad=`${kok} ${i++}`;
       p={ad,kimlik,puan:0,cevap:BOS(),bitti:false};R.oy.push(p);
@@ -398,7 +404,7 @@ function hakemMesaj(c,m){
     if(m.bitti&&!p.bitti){
       p.bitti=true;
       if(R.faz==="oyun"&&!R.ilk&&R.bitis-Date.now()>300){R.ilk=p.ad;R.bitis=Math.min(R.bitis,Date.now()+10000);
-        herkese({t:"son10",ad:p.ad,kalan:R.bitis-Date.now()});$("iDurum").textContent=`${p.ad} bitirdi! Son 10 saniye`}
+        herkese({t:"son10",ad:p.ad,kalan:R.bitis-Date.now()});$("iDurum").textContent=$("durum").textContent=`${p.ad} bitirdi! Son 10 saniye`;bitis=R.bitis}
     }
     izleYenile();
     if(R.faz==="oyun"&&R.oy.filter(x=>x.conn).every(x=>x.bitti))topla();
@@ -411,7 +417,8 @@ function kisiYenile(){
   $("kisiler").hidden=!R.oy.length;
   $("kisiler").replaceChildren(...R.oy.map(p=>{const d=el("div","kisi"),b=el("button","","Çıkar");b.type="button";b.setAttribute("aria-label",`${p.ad} oyuncusunu çıkar`);
     b.onclick=()=>{yolla(p.conn,{t:"atildi",neden:"Hakem seni odadan çıkardı."});const c=p.conn;setTimeout(()=>c?.close(),500);R.oy=R.oy.filter(x=>x!==p);kisiYenile()};
-    d.append(el("b","",p.ad),el("span","soluk",p.conn?`${p.puan} puan`:"bağlantısı koptu"),b);return d}));
+    d.append(el("b","",p.ad),el("span","soluk",p.conn?`${p.puan} puan`:"bağlantısı koptu"));if(p.conn!==BEN)d.append(b);return d}));
+  $("benOyna").textContent=R.oy.some(p=>p.conn===BEN)?"Ben oynamayayım, sadece hakem olayım":"Ben de oynayayım";
   $("harfSec").disabled=!bagli;$("harfSec").style.opacity=bagli?1:.5;
   $("oyunBitir").hidden=!R.tur;
   izleYenile();
@@ -430,9 +437,11 @@ function turAc(h){
   herkese(turMesaj());odaSakla();
   $("iHarf").textContent=h;$("iTur").textContent=`${R.tur}. tur`;$("iDurum").textContent="Oyuncular yazıyor…";
   izleYenile();ekran("izle");
-  clearInterval(sayac);
+  clearInterval(sayac);clearInterval(hSayac);
+  const b=R.oy.find(p=>p.conn===BEN);
+  if(b){o={online:true,kat:R.kat,no:R.no,tur:R.tur,harf:h,sure:(R.bitis-Date.now())/1000,ad:[b.ad]};turBaslat()}
   const tik=()=>{const k=Math.max(0,Math.ceil((R.bitis-Date.now())/1000));$("iSure").textContent=k;$("iSure").classList.toggle("az",k<=10);if(k<=0)topla()};
-  sayac=setInterval(tik,200);tik();
+  hSayac=setInterval(tik,200);tik();
 }
 function izleYenile(){
   if(R.faz!=="oyun")return;
@@ -441,7 +450,7 @@ function izleYenile(){
 }
 function topla(){
   if(R.faz!=="oyun")return;
-  clearInterval(sayac);R.faz="topla";herkese({t:"dur"});$("iDurum").textContent="Cevaplar toplanıyor…";
+  clearInterval(hSayac);R.faz="topla";herkese({t:"dur"});if(o.online)bitir();$("iDurum").textContent="Cevaplar toplanıyor…";
   const r=R;
   setTimeout(()=>{if(R!==r)return;R.faz="karar";
     const kisi=[...R.oy];
@@ -462,7 +471,7 @@ function sonGoster(ad,puan){
   $("tekrar").hidden=!R;$("tekrar").textContent=R?"Aynı odada yeni oyun":"Bir daha";
   $("ayar").textContent=R?"Odayı kapat":"Odadan çık";ekran("son");
 }
-function odaKapat(){herkese({t:"atildi",neden:"Hakem odayı kapattı."});const p=R.peer;R=null;depo.yaz("isimSehirOda",null);clearInterval(sayac);setTimeout(()=>p.destroy(),500);ekran("giris")}
+function odaKapat(){herkese({t:"atildi",neden:"Hakem odayı kapattı."});const p=R.peer;R=null;depo.yaz("isimSehirOda",null);clearInterval(sayac);clearInterval(hSayac);setTimeout(()=>p.destroy(),500);ekran("giris")}
 
 /* --- Oyuncu --- */
 function katil(kod,ad){
@@ -482,7 +491,7 @@ function baglan(){
   p.on("error",e=>{if(benim()&&e.type==="peer-unavailable"&&!k.girdi)ayril("Bu kodla açık oda bulunamadı.")});
 }
 function ayril(neden){const p=K?.peer;K=null;o={};clearInterval(sayac);$("bag").hidden=true;p?.destroy();hataYaz(neden);ekran("giris")}
-const cevapGonder=(c,bitti)=>yolla(K?.conn,{t:"cevap",no:o.no,c,bitti});
+const cevapGonder=(c,bitti)=>{const m={t:"cevap",no:o.no,c,bitti};R?hakemMesaj(BEN,m):yolla(K?.conn,m)};
 function bekleGoster(b,y){$("bekleBaslik").textContent=b;$("bekleYazi").textContent=y;bekleListe();ekran("bekle")}
 function bekleListe(){$("bekleKisiler").hidden=!K.liste.length;$("bekleKisiler").replaceChildren(...K.liste.map(p=>{const d=el("div","kisi");d.append(el("b","",p.ad),el("span","soluk",p.var?`${p.puan} puan`:"bağlantısı koptu"));return d}))}
 function oyuncuMesaj(m){
@@ -530,6 +539,7 @@ $("katilForm").onsubmit=e=>{e.preventDefault();const ad=$("kAd").value.trim(),ko
   try{localStorage.setItem("isimSehirAd",ad)}catch{}katil(kod,ad)};
 $("yerelAc").onclick=()=>ekran("yerel");
 $("yerelGeri").onclick=()=>ekran("giris");
+$("benOyna").onclick=()=>{const b=R.oy.find(p=>p.conn===BEN);if(b)R.oy=R.oy.filter(p=>p!==b);else{if(R.oy.length>=ENCOK)return;R.oy.unshift(benKisi())}kisiYenile()};
 $("rastgele").onclick=()=>turAc();
 $("durdur").onclick=topla;
 $("odaKapat").onclick=()=>{if(confirm("Oda kapansın mı? Herkes çıkarılır."))odaKapat()};
