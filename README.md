@@ -1,0 +1,33 @@
+# İsim Şehir Artist
+
+Tarayıcıda, telefonlar arasında oynanan isim şehir oyunu. Uygulama ya da üyelik gerekmez.
+
+Oyna: https://enesis123.github.io/isim-sehir/
+
+## Nasıl oynanır
+
+1. Hakem **Oda kur, hakem ol** düğmesine basar ve davet linkini paylaşır.
+2. Gelenler adını yazıp oyuncu olarak katılır (en fazla 12 kişi).
+3. Hakem harfi seçer ya da rastgele başlatır. İlk bitiren olunca son 10 saniye başlar.
+4. Hakem cevaplara dokunarak onaylar ya da iptal eder, sonra puanları açıklar.
+
+Hakemin sayfası oyun boyunca açık kalmalı, çünkü odayı o telefon tutar. Sayfa yenilenirse oda ve puanlar geri gelir.
+
+Odasız da oynanır: bilgisayara karşı ya da tek telefonda sırayla.
+
+## Admin paneli
+
+Kategori ekle, sil, sırala. Liste hakemin cihazında saklanır ve odadaki herkese uygulanır. Eklenen kategoriler bilgisayara karşı oyunda çıkmaz.
+
+## Puanlama
+
+| Durum | Puan |
+|---|---|
+| Kategoride tek cevap veren | 20 |
+| Farklı cevap | 10 |
+| Aynı cevap | 5 |
+| Boş, yanlış harf ya da hakem iptali | 0 |
+
+## Teknik
+
+`index.html` oyunun tamamı. Bağlantı [PeerJS](https://peerjs.com) (MIT, `peerjs.min.js`) ile WebRTC üzerinden kurulur; eşleşme için PeerJS'in ücretsiz genel sunucusu kullanılır.

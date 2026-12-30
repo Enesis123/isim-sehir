@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="İsim Şehir">
+<meta name="theme-color" content="#f7f4ea">
+<title>İsim Şehir Artist</title>
+<style>
+:root{--kagit:#f7f4ea;--cizgi:#c9d8e6;--marj:#d9534f;--murekkep:#1d3f91;--yazi:#22252e;--soluk:#5f6675;--dogru:#1f7a45;--yanlis:#b3322e;--kart:#fffdf6;
+--el:"Noteworthy","Bradley Hand","Segoe Print","Comic Neue",cursive}
+@media(prefers-color-scheme:dark){:root{--kagit:#171b26;--cizgi:#283247;--marj:#a8504e;--murekkep:#9dbbff;--yazi:#eceef4;--soluk:#a0a8ba;--dogru:#6fd39a;--yanlis:#ff8f89;--kart:#1f2533}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;color:var(--yazi);font:16px/1.4 system-ui,-apple-system,sans-serif;background:var(--kagit)}
+main{max-width:600px;min-height:100dvh;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)) 44px;position:relative;
+background:repeating-linear-gradient(transparent 0 31px,var(--cizgi) 31px 32px)}
+main:before{content:"";position:absolute;top:0;bottom:0;left:30px;width:2px;background:var(--marj)}
+h1{font:700 42px/1.1 var(--el);color:var(--murekkep);margin:12px 0 6px}
+h2{font:700 27px/1.2 var(--el);color:var(--murekkep);margin:0 0 12px}
+p{margin:0 0 16px}
+.soluk{color:var(--soluk);font-size:14px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.sec{display:flex;gap:8px}
+.sec label{flex:1;position:relative}
+.sec input{position:absolute;opacity:0;inset:0}
+.sec span{display:grid;place-items:center;min-height:46px;padding:4px;text-align:center;border:1.5px solid var(--cizgi);border-radius:8px;background:var(--kart)}
+.sec input:checked+span{border-color:var(--murekkep);color:var(--murekkep);font-weight:700}
+.sec input:focus-visible+span,button:focus-visible{outline:3px solid var(--murekkep);outline-offset:2px}
+button{font:inherit;color:inherit;cursor:pointer}
+.ana{width:100%;min-height:52px;border:0;border-radius:8px;background:var(--murekkep);color:var(--kagit);font-weight:700;font-size:18px}
+.ikinci{width:100%;min-height:46px;margin-top:10px;border:1.5px solid var(--murekkep);border-radius:8px;background:var(--kart);color:var(--murekkep);font-weight:600}
+.ust{display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:2;background:var(--kagit);padding:8px 0;margin-bottom:6px}
+.harf{font:700 58px/1 var(--el);color:var(--marj);min-width:58px;text-align:center}
+.sure{margin-left:auto;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.sure.az{color:var(--yanlis)}
+.durum{font-size:14px;color:var(--soluk)}
+.satir{display:block;margin-bottom:10px}
+.satir b{display:block;font-size:14px;margin-bottom:3px}
+.satir input,.isimler input{width:100%;height:46px;padding:0 12px;border:1.5px solid var(--cizgi);border-radius:8px;background:var(--kart);color:var(--murekkep);font:600 20px var(--el);outline:0}
+.satir input:focus,.isimler input:focus{border-color:var(--murekkep)}
+.isimler input{margin-bottom:8px}
+.kat{background:var(--kart);border:1.5px solid var(--cizgi);border-radius:8px;margin-bottom:10px;overflow:hidden}
+.kat h3{margin:0;padding:8px 12px 2px;font-size:14px;color:var(--soluk)}
+.cevap{display:flex;width:100%;gap:10px;align-items:center;min-height:44px;padding:6px 12px;border:0;background:none;text-align:left}
+.cevap:disabled{cursor:default}
+.kim{flex:0 0 78px;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soz{flex:1;min-width:0;font:600 19px var(--el);color:var(--murekkep);overflow-wrap:anywhere}
+.red .soz{text-decoration:line-through;color:var(--yanlis)}
+.not{font:400 12px system-ui;color:var(--soluk);display:block}
+.puan{font-weight:700;font-variant-numeric:tabular-nums;color:var(--dogru)}
+.red .puan{color:var(--yanlis)}
+.toplam{display:flex;justify-content:space-between;padding:10px 12px;background:var(--kart);border-bottom:1.5px solid var(--cizgi);font-size:18px;font-weight:600}
+.lider{color:var(--murekkep)}
+.liste{margin-bottom:18px;border:1.5px solid var(--cizgi);border-radius:8px;overflow:hidden}
+.liste div:last-child{border:0}
+.buyuk{font:700 170px/1.1 var(--el);color:var(--marj);text-align:center;margin:40px 0}
+.kod{font:700 46px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--marj);margin:0}
+.harfler{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+.harfler button{min-height:44px;border:1.5px solid var(--cizgi);border-radius:8px;background:var(--kart);font:700 21px var(--el);color:var(--murekkep)}
+.harfler .cikti{opacity:.4}
+.kisi{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:46px;background:var(--kart);border-bottom:1.5px solid var(--cizgi)}
+.kisi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kisi button{border:0;background:none;color:var(--yanlis);min-height:44px;padding:0 6px}
+.kisi .yukari{color:var(--murekkep)}
+.ayrac{margin:26px 0 10px;font-weight:600}
+.hata{color:var(--yanlis);font-weight:600}
+#bag{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--yanlis);color:var(--kagit);text-align:center;font-weight:600}
+</style>
+</head>
+<body>
+<main id="app">
+
+<section id="giris">
+  <h1>İsim Şehir Artist</h1>
+  <p>Harf gelir, süre başlar. Boş kutu bırakma.</p>
+  <p class="hata" id="girisHata" role="alert" hidden></p>
+  <div id="kurAlan">
+    <button class="ana" id="odaKur">Oda kur, hakem ol</button>
+    <p class="soluk" style="margin-top:8px">Harfi sen seçersin, cevapları sen onaylarsın.</p>
+    <button class="ikinci" data-admin>Admin paneli</button>
+    <p class="ayrac">Ya da bir odaya katıl</p></div>
+  <form id="katilForm" class="isimler" autocomplete="off">
+    <input id="kAd" maxlength="14" required aria-label="Adın" placeholder="Adın">
+    <input id="kKod" maxlength="5" required aria-label="Oda kodu" placeholder="Oda kodu" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <button class="ana" type="submit">Oyuncu olarak katıl</button></form>
+  <p class="ayrac">Odasız oyna</p>
+  <button class="ikinci" id="yerelAc" style="margin:0">Bilgisayara karşı ya da tek telefonda</button>
+</section>
+
+<section id="hakem" hidden>
+  <h2>Hakem sensin</h2>
+  <p class="soluk" style="margin:0">Oda kodu</p>
+  <p class="kod" id="odaKod"></p>
+  <p class="soluk" id="odaDurum" aria-live="polite"></p>
+  <button class="ikinci" id="davet" style="margin:0 0 20px">Davet linkini paylaş</button>
+  <p class="ayrac" id="kisiBaslik" style="margin-top:0"></p>
+  <div class="liste" id="kisiler"></div>
+  <fieldset><legend>Süre</legend><div class="sec">
+    <label><input type="radio" name="hsure" value="60"><span>60 sn</span></label>
+    <label><input type="radio" name="hsure" value="90" checked><span>90 sn</span></label>
+    <label><input type="radio" name="hsure" value="120"><span>120 sn</span></label></div></fieldset>
+  <fieldset id="harfSec"><legend>Harfi seç, tur başlasın</legend>
+    <div class="harfler" id="harfler"></div>
+    <button class="ana" id="rastgele">Rastgele harf</button></fieldset>
+  <button class="ikinci" data-admin>Admin paneli: kategoriler</button>
+  <button class="ikinci" id="oyunBitir">Oyunu bitir, kazananı açıkla</button>
+  <button class="ikinci" id="odaKapat">Odayı kapat</button>
+</section>
+
+<section id="admin" hidden>
+  <h2>Admin paneli</h2>
+  <p>Kategorileri buradan düzenle. Oda kurduğunda herkes bu listeyle oynar.</p>
+  <div class="liste" id="katListe"></div>
+  <form id="katForm" class="isimler" autocomplete="off">
+    <input id="katAd" maxlength="20" required aria-label="Yeni kategori" placeholder="Yeni kategori, örn. Yemek">
+    <p class="hata" id="katHata" role="alert" hidden></p>
+    <button class="ana" type="submit">Kategori ekle</button></form>
+  <button class="ikinci" id="katSifir">İlk 6 kategoriye dön</button>
+  <button class="ikinci" id="adminGeri">Geri</button>
+  <p class="soluk" style="margin-top:14px">Eklediğin kategoriler bilgisayara karşı oyunda çıkmaz, çünkü bilgisayar o kelimeleri bilmiyor.</p>
+</section>
+
+<section id="izle" hidden>
+  <div class="ust"><div class="harf" id="iHarf"></div><div><strong id="iTur"></strong><div class="durum" id="iDurum" aria-live="polite"></div></div><div class="sure" id="iSure"></div></div>
+  <div class="liste" id="iKisiler"></div>
+  <button class="ana" id="durdur">Turu durdur</button>
+</section>
+
+<section id="bekle" hidden>
+  <h2 id="bekleBaslik"></h2>
+  <p id="bekleYazi"></p>
+  <div class="liste" id="bekleKisiler"></div>
+  <button class="ikinci" id="cik">Odadan çık</button>
+</section>
+
+<section id="yerel" hidden>
+  <h2>Odasız oyna</h2>
+  <fieldset><legend>Kiminle?</legend><div class="sec">
+    <label><input type="radio" name="mod" value="bot" checked><span>Bilgisayar</span></label>
+    <label><input type="radio" name="mod" value="ark"><span>Arkadaşlar</span></label></div></fieldset>
+  <fieldset id="zorlukAlan"><legend>Rakip</legend><div class="sec">
+    <label><input type="radio" name="zor" value="0"><span>Kolay</span></label>
+    <label><input type="radio" name="zor" value="1" checked><span>Orta</span></label>
+    <label><input type="radio" name="zor" value="2"><span>Zor</span></label></div></fieldset>
+  <fieldset id="kisiAlan" hidden><legend>Oyuncular (2-4 kişi)</legend>
+    <div class="isimler">
+      <input maxlength="14" aria-label="1. oyuncu" placeholder="1. oyuncu"><input maxlength="14" aria-label="2. oyuncu" placeholder="2. oyuncu">
+      <input maxlength="14" aria-label="3. oyuncu" placeholder="3. oyuncu (isteğe bağlı)"><input maxlength="14" aria-label="4. oyuncu" placeholder="4. oyuncu (isteğe bağlı)"></div>
+    <p class="soluk">Telefon elden ele dolaşır, herkes aynı harfle sırayla yazar.</p></fieldset>
+  <fieldset><legend>Süre</legend><div class="sec">
+    <label><input type="radio" name="sure" value="60"><span>60 sn</span></label>
+    <label><input type="radio" name="sure" value="90" checked><span>90 sn</span></label>
+    <label><input type="radio" name="sure" value="120"><span>120 sn</span></label></div></fieldset>
+  <fieldset><legend>Tur</legend><div class="sec">
+    <label><input type="radio" name="tur" value="3"><span>3</span></label>
+    <label><input type="radio" name="tur" value="5" checked><span>5</span></label>
+    <label><input type="radio" name="tur" value="10"><span>10</span></label></div></fieldset>
+  <button class="ana" id="basla">Başla</button>
+  <p class="soluk" id="rekor" style="margin-top:14px"></p>
+  <button class="ikinci" id="yerelGeri">Geri</button>
+</section>
+
+<section id="sira" hidden>
+  <h2 id="siraBaslik"></h2>
+  <p id="siraYazi"></p>
+  <div class="buyuk" id="siraHarf"></div>
+  <button class="ana" id="hazir">Hazırım</button>
+</section>
+
+<section id="oyun" hidden>
+  <div class="ust"><div class="harf" id="harf"></div>
+    <div><strong id="turYazi"></strong><div class="durum" id="durum" aria-live="polite"></div></div>
+    <div class="sure" id="sure"></div></div>
+  <form id="form" autocomplete="off"><div id="alanlar"></div>
+  <button class="ana" type="submit">Bitti!</button></form>
+</section>
+
+<section id="sonuc" hidden>
+  <h2 id="sonucBaslik"></h2>
+  <p class="soluk" id="sonucNot">Bir cevabı saymak ya da iptal etmek için üstüne dokun.</p>
+  <div id="cevaplar"></div>
+  <div class="liste" id="puanlar"></div>
+  <button class="ana" id="devam"></button>
+</section>
+
+<section id="son" hidden>
+  <h1 id="kazanan"></h1>
+  <div class="liste" id="sonPuan"></div>
+  <button class="ana" id="tekrar">Bir daha</button>
+  <button class="ikinci" id="ayar">Ayarları değiştir</button>
+</section>
+</main>
+<div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
+
+<script src="peerjs.min.js"></script>
+<script>
+const ASIL=["İsim","Şehir","Hayvan","Bitki","Eşya","Artist"]; // kelime listesi olan kategoriler
+// Her harf için sırasıyla: isim | şehir | hayvan | bitki | eşya | artist
+const S={
+A:"Ahmet,Ayşe,Ali,Aslı,Arda|Ankara,Antalya,Adana,Amasya,Artvin,Aydın,Ağrı,Atina|At,Aslan,Arı,Ayı,Ahtapot|Armut,Ayçiçeği,Ardıç,Akasya,Ananas|Ayna,Anahtar,Askı,Ampul,Ataş|Ajda Pekkan,Adile Naşit,Ayhan Işık,Al Pacino",
+B:"Burak,Banu,Berk,Buse,Barış|Bursa,Balıkesir,Bolu,Batman,Burdur,Berlin,Bitlis|Balina,Baykuş,Balık,Boğa,Bıldırcın|Biber,Buğday,Badem,Begonya,Bezelye|Bardak,Bıçak,Battaniye,Bavul,Beşik|Barış Manço,Beren Saat,Brad Pitt,Bülent Ersoy",
+C:"Can,Cem,Ceren,Cansu,Canan|Cenevre,Cidde,Cezayir,Cakarta|Ceylan,Civciv,Cırcır böceği|Ceviz,Cennet hurması|Cüzdan,Cetvel,Cımbız,Ceket,Cezve|Cem Yılmaz,Cüneyt Arkın,Cem Karaca,Celine Dion",
+Ç:"Çağla,Çetin,Çiğdem,Çınar|Çanakkale,Çorum,Çankırı|Çakal,Çita,Çekirge,Çulluk|Çilek,Çam,Çınar,Çiğdem,Çay|Çanta,Çatal,Çekiç,Çivi,Çaydanlık|Çolpan İlhan,Çetin Tekindor,Çağatay Ulusoy,Çelik",
+D:"Deniz,Derya,Demet,Doğan,Dilek|Denizli,Diyarbakır,Düzce,Dubai,Dublin|Deve,Domuz,Dana,Denizatı|Domates,Defne,Dut,Dereotu|Defter,Dolap,Divan,Davul,Düdük|Demet Akbağ,Demet Akalın,Duman,Denzel Washington",
+E:"Emre,Elif,Ece,Esra,Engin|Edirne,Erzurum,Elazığ,Eskişehir,Erzincan|Eşek,Engerek,Ejder balığı|Elma,Erik,Enginar,Ebegümeci|Elbise,Eldiven,Elek,Etek,Eşarp|Emel Sayın,Edis,Ezgi Mola,Eminem",
+F:"Fatma,Furkan,Ferhat,Filiz,Figen|Floransa,Fas,Frankfurt,Filibe|Fil,Fare,Fok,Flamingo|Fasulye,Fındık,Fesleğen,Fıstık|Fırça,Fincan,Fener,Fırın,Fular|Filiz Akın,Ferdi Tayfur,Fatma Girik,Freddie Mercury",
+G:"Gül,Gökhan,Gamze,Gizem,Gürkan|Gaziantep,Giresun,Gümüşhane,Granada|Geyik,Goril,Güvercin,Gelincik|Gül,Greyfurt,Gelincik,Gürgen|Gözlük,Gitar,Gömlek,Gardırop|Gülşen,Göksel,Gülben Ergen,George Clooney",
+H:"Hasan,Hakan,Hülya,Hande,Hatice|Hatay,Hakkari,Hamburg,Helsinki,Havana|Horoz,Hindi,Hamster,Hipopotam|Havuç,Hurma,Hanımeli,Hıyar|Halı,Havlu,Hançer,Hortum,Hamak|Haluk Bilginer,Hülya Koçyiğit,Hadise,Hande Yener",
+I:"Işıl,Irmak,Işık,Ilgın|Isparta,Iğdır|Istakoz|Ispanak,Ihlamur,Isırgan|Izgara,Ibrık,Işıldak|Işın Karaca,Işıl Yücesoy",
+İ:"İbrahim,İrem,İpek,İsmail,İlker|İstanbul,İzmir,İskenderiye|İnek,İguana,İstavrit,İpek böceği|İncir,İğde|İğne,İp,İskemle,İbrik|İbrahim Tatlıses,İlyas Salman,İzel,İrem Derici",
+K:"Kemal,Kerem,Kübra,Kaan,Kadir|Konya,Kayseri,Kars,Kocaeli,Kütahya,Kastamonu,Kilis,Karabük,Kahire|Kedi,Köpek,Kaplan,Kartal,Koyun,Keçi|Karpuz,Kavun,Kiraz,Kestane,Karanfil,Kayısı|Kalem,Kitap,Kaşık,Kazan,Koltuk|Kemal Sunal,Kadir İnanır,Kenan Doğulu,Kıvanç Tatlıtuğ",
+L:"Leyla,Levent,Lale,Lütfü|Londra,Lizbon,Lyon,Lefkoşa|Leylek,Leopar,Lama,Levrek|Limon,Lale,Lahana,Leylak,Lavanta|Lamba,Leğen,Lastik,Lavabo|Levent Kırca,Leonardo DiCaprio,Lady Gaga",
+M:"Mehmet,Merve,Murat,Mustafa,Melis|Mersin,Malatya,Manisa,Mardin,Muğla,Muş,Madrid|Maymun,Manda,Martı,Midye|Muz,Mandalina,Mısır,Marul,Menekşe|Masa,Makas,Mum,Minder,Mendil|Müslüm Gürses,Müjde Ar,Münir Özkul,Madonna",
+N:"Nur,Nazlı,Necati,Nihat,Neslihan|Nevşehir,Niğde,Napoli,Nairobi|Narval,Nar bülbülü|Nar,Nane,Nohut,Nergis,Nilüfer|Nal,Not defteri,Nargile,Nevresim|Neşet Ertaş,Nilüfer,Nazan Öncel,Nicolas Cage",
+O:"Orhan,Okan,Oya,Osman,Onur|Ordu,Osmaniye,Oslo,Osaka|Orkinos,Orangutan,Oklu kirpi|Orkide,Okaliptüs,Ortanca|Oklava,Oda spreyi,Olta,Oyuncak|Okan Bayülgen,Orhan Gencebay,Oya Aydoğan",
+Ö:"Ömer,Özlem,Özge,Özgür|Ödemiş|Ördek,Örümcek,Öküz|Ökse otu,Öksürük otu|Örtü,Önlük,Örs|Özcan Deniz,Özkan Uğur,Özdemir Erdoğan",
+P:"Pınar,Pelin,Polat,Perihan|Paris,Prag,Pekin,Porto|Panda,Papağan,Penguen,Pelikan,Puma|Patates,Portakal,Papatya,Pırasa,Patlıcan|Perde,Pil,Pense,Pantolon,Palto|Perran Kutman,Pinhani,Pelin Batu",
+R:"Recep,Rüya,Ramazan,Rana,Rıza|Rize,Roma,Riga,Rio|Rakun,Ringa|Roka,Reyhan,Rezene|Radyo,Raf,Rende,Resim,Roket|Rafet El Roman,Rutkay Aziz,Rihanna,Robert De Niro",
+S:"Selin,Serkan,Seda,Sinan,Sevgi|Samsun,Sivas,Sakarya,Siirt,Sinop,Selanik|Sincap,Serçe,Sığır,Somon,Solucan|Soğan,Salatalık,Sarımsak,Sardunya,Söğüt|Sandalye,Saat,Sabun,Süpürge,Sepet|Sezen Aksu,Sıla,Sadri Alışık,Shakira",
+Ş:"Şule,Şahin,Şeyma,Şükrü,Şebnem|Şanlıurfa,Şırnak,Şam,Şikago|Şahin,Şempanze|Şeftali,Şalgam,Şimşir,Şebboy|Şemsiye,Şişe,Şapka,Şamdan|Şener Şen,Şebnem Ferah,Şevket Altuğ",
+T:"Tolga,Tuğba,Tarık,Tuna,Taner|Trabzon,Tokat,Tekirdağ,Tunceli,Tokyo|Tavuk,Tavşan,Tilki,Timsah,Turna|Turp,Tarçın,Tere,Turunç|Tabak,Tencere,Tarak,Terlik,Televizyon|Tarkan,Türkan Şoray,Teoman,Tom Hanks",
+U:"Umut,Ufuk,Uğur,Umay|Uşak,Urfa|Uğur böceği,Uskumru|Unutma beni|Uçurtma,Ud,Usturlap,Ustura|Uğur Yücel,Uma Thurman,Uğur Polat",
+Ü:"Ümit,Ülkü,Ünal,Ümran|Üsküp,Ünye,Üsküdar|Üveyik|Üzüm,Üvez,Üzerlik|Ütü,Üniforma,Üçgen cetvel|Ümit Besen,Ümit Yaşar,Üstün Asutay",
+V:"Volkan,Veli,Vildan,Vedat|Van,Viyana,Varşova,Venedik|Vaşak,Vatoz,Vizon|Vişne,Vanilya|Vazo,Valiz,Vida,Vantilatör|Vahi Öz,Volkan Konak,Vin Diesel",
+Y:"Yusuf,Yasemin,Yılmaz,Yağmur,Yiğit|Yozgat,Yalova,Yokohama|Yılan,Yengeç,Yunus,Yarasa|Yasemin,Yonca,Yulaf,Yer elması|Yastık,Yorgan,Yüzük,Yatak|Yılmaz Güney,Yıldız Tilbe,Yıldız Kenter",
+Z:"Zeynep,Zehra,Zafer,Zeki|Zonguldak,Zürih,Zagreb|Zebra,Zürafa,Zargana|Zeytin,Zambak,Zencefil,Zerdali|Zil,Zarf,Zımba,Zincir|Zeki Müren,Zeki Alasya,Zuhal Olcay"};
+let KAT=[...ASIL]; // admin panelinden değişir
+try{const k=JSON.parse(localStorage.getItem("isimSehirKat"));if(Array.isArray(k)&&k.length&&k.every(x=>typeof x==="string"))KAT=k}catch{}
+const VERI={};for(const h in S)VERI[h]=S[h].split("|").map(x=>x.split(","));
+
+const kelimeler=(h,k)=>ASIL.includes(k)?VERI[h][ASIL.indexOf(k)]:null;
+const $=id=>document.getElementById(id);
+const kucuk=s=>s.trim().replace(/\s+/g," ").toLocaleLowerCase("tr").replace(/â/g,"a").replace(/î/g,"i").replace(/û/g,"u");
+const sec=ad=>document.querySelector(`input[name=${ad}]:checked`).value;
+const karis=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hafiza={al(){try{return +localStorage.getItem("isimSehirRekor")||0}catch{return 0}},yaz(v){try{localStorage.setItem("isimSehirRekor",v)}catch{}}};
+let o={},sayac=null,bitis=0;
+
+function ekran(id){for(const s of document.querySelectorAll("section"))s.hidden=s.id!==id;scrollTo(0,0)}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function rekorYaz(){const r=hafiza.al();$("rekor").textContent=r?`Bilgisayara karşı tur başı rekorun: ${r} puan`:""}
+
+document.querySelectorAll("input[name=mod]").forEach(r=>r.onchange=()=>{const b=sec("mod")==="bot";$("zorlukAlan").hidden=!b;$("kisiAlan").hidden=b});
+
+function yeniOyun(){
+  const bot=sec("mod")==="bot";let ad;
+  if(bot)ad=["Sen","Bilgisayar"];
+  else{const g=[...document.querySelectorAll(".isimler input")].map(i=>i.value.trim());
+    ad=g.map((x,i)=>x||(i<2?`${i+1}. oyuncu`:"")).filter(Boolean)}
+  // Bilgisayar yalnızca kelimesini bildiği kategorilerde oynar
+  let kat=bot?KAT.filter(k=>ASIL.includes(k)):[...KAT];if(!kat.length)kat=[...ASIL];
+  o={bot,kat,zor:+sec("zor"),sure:+sec("sure"),turSay:+sec("tur"),tur:0,ad,puan:ad.map(()=>0),harfler:karis(Object.keys(VERI)),enIyi:0};
+  yeniTur();
+}
+function yeniTur(){o.harf=o.harfler[o.tur];o.tur++;o.cevap=[];o.kim=0;siraGoster()}
+function siraGoster(){
+  $("siraBaslik").textContent=o.bot?`${o.tur}. tur`:`Sıra: ${o.ad[o.kim]}`;
+  $("siraYazi").textContent=o.bot?"Harfin geldi. Hazır olunca süre başlar.":"Telefonu al, hazır olunca süren başlar.";
+  // Arkadaş modunda harf, ilk oyuncuya düşünme avantajı vermesin diye gizli
+  $("siraHarf").textContent=o.bot?o.harf:"?";
+  ekran("sira");
+}
+function turBaslat(){
+  $("harf").textContent=o.harf;$("turYazi").textContent=o.online?`${o.tur}. tur`:`${o.tur}/${o.turSay}. tur`;
+  $("durum").textContent=o.bot?"Bilgisayar yazıyor…":o.ad[o.kim||0];
+  $("alanlar").replaceChildren(...o.kat.map((k,i)=>{const l=el("label","satir");l.append(el("b","",k));
+    const n=el("input");n.maxLength=40;n.autocapitalize="words";n.spellcheck=false;n.setAttribute("autocorrect","off");const sonraki=i<o.kat.length-1;n.enterKeyHint=sonraki?"next":"done";
+    n.onkeydown=e=>{if(e.key==="Enter"&&sonraki){e.preventDefault();$("alanlar").querySelectorAll("input")[i+1].focus()}};
+    l.append(n);return l}));
+  ekran("oyun");$("alanlar").querySelector("input").focus({preventScroll:true});
+  bitis=Date.now()+o.sure*1000;
+  const botAn=o.bot?Date.now()+o.sure*1000*([.95,.75,.5][o.zor]+Math.random()*.15):Infinity;let botBitti=false;
+  clearInterval(sayac);
+  const tik=()=>{
+    if(!botBitti&&Date.now()>=botAn){botBitti=true;bitis=Math.min(bitis,Date.now()+10000);$("durum").textContent="Bilgisayar bitirdi! Son 10 saniye"}
+    const k=Math.max(0,Math.ceil((bitis-Date.now())/1000));$("sure").textContent=k;$("sure").classList.toggle("az",k<=10);
+    if(k<=0)bitir();
+  };
+  sayac=setInterval(tik,200);tik();
+}
+function okuCevap(){return [...$("alanlar").querySelectorAll("input")].map(i=>i.value.trim().replace(/\s+/g," "))}
+const gecerliBul=(cevap,harf)=>cevap.map(c=>c.map(x=>kucuk(x).length>1&&kucuk(x)[0]===kucuk(harf)));
+function bitir(){
+  if($("oyun").hidden)return;
+  clearInterval(sayac);document.activeElement?.blur();
+  const yaz=okuCevap();
+  if(o.online){o.son=yaz;cevapGonder(yaz,true);return bekleGoster("Cevapların gitti","Herkes bitirince hakem değerlendirecek.")}
+  o.cevap.push(yaz);
+  if(o.bot)o.cevap.push(o.kat.map(k=>{const l=kelimeler(o.harf,k);return Math.random()<[.5,.75,.95][o.zor]?l[Math.floor(Math.random()*l.length)]:""}));
+  else if(++o.kim<o.ad.length)return siraGoster();
+  o.gecerli=gecerliBul(o.cevap,o.harf);
+  sonucGoster();
+}
+// 20: tek cevap veren, 10: farklı cevap, 5: aynı cevap, 0: boş ya da geçersiz
+function puanla(){
+  return o.cevap.map((c,p)=>c.map((x,k)=>{
+    if(!o.gecerli[p][k])return 0;
+    const d=o.cevap.map((y,q)=>q!==p&&o.gecerli[q][k]?kucuk(y[k]):null).filter(y=>y!==null);
+    return !d.length?20:d.includes(kucuk(x))?5:10}));
+}
+function puanListesi(kutu,puan,ek){
+  const enb=Math.max(...puan);
+  kutu.replaceChildren(...puan.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>{
+    const d=el("div","toplam"+(v===enb?" lider":""));d.append(el("span","",o.ad[i]),el("span","",ek?`${v} (+${ek[i]})`:v));return d}));
+}
+function sonucGoster(){
+  const p=puanla(),tur=p.map(x=>x.reduce((a,b)=>a+b,0));o.turPuan=tur;
+  $("sonucBaslik").textContent=`${o.harf} harfi`;
+  $("cevaplar").replaceChildren(...o.kat.map((k,i)=>{
+    const d=el("div","kat");d.append(el("h3","",k));
+    o.cevap.forEach((c,q)=>{const x=c[i],harfOk=x&&kucuk(x)[0]===kucuk(o.harf),g=o.gecerli[q][i];
+      const b=el("button","cevap"+(x&&!g?" red":""));b.type="button";b.disabled=!harfOk||o.salt;
+      const s=el("span","soz",x||"—");
+      if(x&&!harfOk)s.append(el("span","not",`${o.harf} ile başlamıyor`));
+      else if(x&&!o.salt&&kelimeler(o.harf,k)&&!kelimeler(o.harf,k).some(y=>kucuk(y)===kucuk(x)))s.append(el("span","not",g?"Listemde yok, doğruysa bırak":"Sayılmadı"));
+      b.append(el("span","kim",o.ad[q]),s,el("span","puan",p[q][i]));
+      b.onclick=()=>{const y=scrollY;o.gecerli[q][i]=!g;sonucGoster();scrollTo(0,y)};
+      d.append(b)});
+    return d}));
+  puanListesi($("puanlar"),o.puan.map((v,i)=>v+tur[i]),tur);
+  $("devam").hidden=!!o.salt;
+  $("sonucNot").textContent=o.salt?"Puanları hakem verdi. Sonraki turu o başlatacak.":"Bir cevabı saymak ya da iptal etmek için üstüne dokun.";
+  $("devam").textContent=o.hakem?"Puanları açıkla":o.tur<o.turSay?"Sonraki tur":"Oyunu bitir";
+  if($("sonuc").hidden)ekran("sonuc");
+}
+function ilerle(){
+  if(o.hakem)return puanAcikla();
+  o.puan=o.puan.map((v,i)=>v+o.turPuan[i]);o.enIyi=Math.max(o.enIyi,o.turPuan[0]);
+  if(o.tur<o.turSay)return yeniTur();
+  if(o.bot&&o.enIyi>hafiza.al())hafiza.yaz(o.enIyi);
+  const enb=Math.max(...o.puan),kz=o.ad.filter((_,i)=>o.puan[i]===enb);
+  $("tekrar").hidden=false;$("ayar").textContent="Ayarları değiştir";
+  $("kazanan").textContent=kz.length>1?"Berabere!":o.bot?(kz[0]==="Sen"?"Kazandın!":"Bilgisayar kazandı"):`${kz[0]} kazandı!`;
+  puanListesi($("sonPuan"),o.puan);ekran("son");
+}
+$("basla").onclick=yeniOyun;
+$("tekrar").onclick=()=>R?hakemGoster():yeniOyun();
+$("hazir").onclick=turBaslat;
+$("form").onsubmit=e=>{e.preventDefault();bitir()};
+$("devam").onclick=ilerle;
+$("ayar").onclick=()=>{if(R)return odaKapat();if(K)return ayril();rekorYaz();ekran("yerel")};
+rekorYaz();
+
+/* ---------- Online oda: hakemin telefonu odayı tutar, oyuncular ona doğrudan bağlanır (WebRTC) ---------- */
+const ONEK="isim-sehir-artist-",ENCOK=12,BOS=()=>(R?.kat||KAT).map(()=>"");
+const peerAyar=()=>window.PEER_AYAR||{};
+let R=null; // hakemken oda
+let K=null; // oyuncuyken bağlantı
+const depo={al(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},yaz(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const kodUret=(n=5)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>"ABCDEFGHKLMNPRSTUVYZ23456789"[x%28]).join("");
+const yolla=(c,m)=>{try{if(c&&c.open)c.send(m)}catch{}};
+function uyanikTut(){navigator.wakeLock?.request("screen").catch(()=>{})}
+function hataYaz(t){$("girisHata").textContent=t||"";$("girisHata").hidden=!t}
+
+/* --- Hakem --- */
+function odaAc(eski){
+  if(!window.Peer)return hataYaz("Bağlantı kütüphanesi yüklenmedi. Sayfayı yenile.");
+  R={kod:eski?.kod||kodUret(),no:eski?.no||0,tur:eski?.tur||0,kul:eski?.kul||[],faz:"lobi",
+    oy:(eski?.oy||[]).map(p=>({...p,conn:null,son:0,cevap:BOS(),bitti:false}))};
+  hakemPeer();hakemGoster();uyanikTut();
+}
+function odaSakla(){depo.yaz("isimSehirOda",R&&{kod:R.kod,no:R.no,tur:R.tur,kul:R.kul,oy:R.oy.map(({ad,kimlik,puan})=>({ad,kimlik,puan}))})}
+function hakemPeer(){
+  const r=R,p=r.peer=new Peer(ONEK+r.kod,peerAyar());
+  $("odaDurum").textContent="Oda açılıyor…";
+  p.on("open",()=>{if(R===r)$("odaDurum").textContent="Oda açık. Bu sayfa açık kaldığı sürece oyun sürer."});
+  p.on("connection",c=>{c.on("data",m=>{if(R===r&&m)hakemMesaj(c,m)});
+    c.on("close",()=>{if(R!==r)return;const q=r.oy.find(x=>x.conn===c);if(q){q.conn=null;kisiYenile()}})});
+  const onar=()=>setTimeout(()=>{if(R!==r||r.peer!==p)return;if(p.destroyed)hakemPeer();else if(p.disconnected)p.reconnect()},3000);
+  p.on("disconnected",()=>{if(R===r)$("odaDurum").textContent="Sunucuya yeniden bağlanıyor…";onar()});
+  p.on("error",e=>{if(e.type!=="peer-unavailable")onar()});
+}
+const herkese=m=>R.oy.forEach(p=>yolla(p.conn,m));
+const lobiMesaj=()=>({t:"lobi",oy:R.oy.map(p=>({ad:p.ad,puan:p.puan,var:!!p.conn}))});
+const turMesaj=()=>({t:"tur",kat:R.kat,no:R.no,tur:R.tur,harf:R.harf,kalan:Math.max(0,R.bitis-Date.now())});
+function hakemMesaj(c,m){
+  if(m.t==="kat"){
+    const kimlik=String(m.kimlik||"").slice(0,40);let p=R.oy.find(x=>x.kimlik===kimlik);
+    if(!p){
+      if(!kimlik||R.oy.length>=ENCOK)return yolla(c,{t:"atildi",neden:"Oda dolu."});
+      const kok=String(m.ad||"").trim().slice(0,14)||"Oyuncu";let ad=kok,i=2;
+      while(R.oy.some(x=>kucuk(x.ad)===kucuk(ad)))ad=`${kok} ${i++}`;
+      p={ad,kimlik,puan:0,cevap:BOS(),bitti:false};R.oy.push(p);
+    }
+    const eski=p.conn;p.conn=c;p.son=Date.now();if(eski&&eski!==c)eski.close();
+    yolla(c,{t:"hos",ad:p.ad});
+    if(R.faz==="oyun")yolla(c,turMesaj());else if(R.faz==="lobi"&&R.sonMesaj)yolla(c,R.sonMesaj);
+    return kisiYenile();
+  }
+  const p=R.oy.find(x=>x.conn===c);if(!p)return;
+  p.son=Date.now();
+  if(m.t==="p")return yolla(c,{t:"p"});
+  if(m.t==="cevap"&&m.no===R.no&&(R.faz==="oyun"||R.faz==="topla")&&Array.isArray(m.c)){
+    p.cevap=R.kat.map((_,i)=>String(m.c[i]??"").slice(0,40));
+    if(m.bitti&&!p.bitti){
+      p.bitti=true;
+      if(R.faz==="oyun"&&!R.ilk&&R.bitis-Date.now()>300){R.ilk=p.ad;R.bitis=Math.min(R.bitis,Date.now()+10000);
+        herkese({t:"son10",ad:p.ad,kalan:R.bitis-Date.now()});$("iDurum").textContent=`${p.ad} bitirdi! Son 10 saniye`}
+    }
+    izleYenile();
+    if(R.faz==="oyun"&&R.oy.filter(x=>x.conn).every(x=>x.bitti))topla();
+  }
+}
+function kisiYenile(){
+  odaSakla();herkese(lobiMesaj());
+  const bagli=R.oy.filter(p=>p.conn).length;
+  $("kisiBaslik").textContent=R.oy.length?`Oyuncular (${bagli} bağlı)`:"Oyuncu bekleniyor";
+  $("kisiler").hidden=!R.oy.length;
+  $("kisiler").replaceChildren(...R.oy.map(p=>{const d=el("div","kisi"),b=el("button","","Çıkar");b.type="button";b.setAttribute("aria-label",`${p.ad} oyuncusunu çıkar`);
+    b.onclick=()=>{yolla(p.conn,{t:"atildi",neden:"Hakem seni odadan çıkardı."});const c=p.conn;setTimeout(()=>c?.close(),500);R.oy=R.oy.filter(x=>x!==p);kisiYenile()};
+    d.append(el("b","",p.ad),el("span","soluk",p.conn?`${p.puan} puan`:"bağlantısı koptu"),b);return d}));
+  $("harfSec").disabled=!bagli;$("harfSec").style.opacity=bagli?1:.5;
+  $("oyunBitir").hidden=!R.tur;
+  izleYenile();
+}
+function hakemGoster(){
+  R.faz="lobi";$("odaKod").textContent=R.kod;
+  $("harfler").replaceChildren(...Object.keys(VERI).map(h=>{const b=el("button",R.kul.includes(h)?"cikti":"",h);b.type="button";b.onclick=()=>turAc(h);return b}));
+  kisiYenile();ekran("hakem");
+}
+function turAc(h){
+  if(R.kul.length>=Object.keys(VERI).length)R.kul=[];
+  if(!h){const k=karis(Object.keys(VERI).filter(x=>!R.kul.includes(x)));h=k[0]}
+  if(!R.kul.includes(h))R.kul.push(h);
+  Object.assign(R,{kat:[...KAT],no:R.no+1,tur:R.tur+1,harf:h,faz:"oyun",ilk:null,bitis:Date.now()+ +sec("hsure")*1000,sonMesaj:null});
+  R.oy.forEach(p=>{p.cevap=BOS();p.bitti=false});
+  herkese(turMesaj());odaSakla();
+  $("iHarf").textContent=h;$("iTur").textContent=`${R.tur}. tur`;$("iDurum").textContent="Oyuncular yazıyor…";
+  izleYenile();ekran("izle");
+  clearInterval(sayac);
+  const tik=()=>{const k=Math.max(0,Math.ceil((R.bitis-Date.now())/1000));$("iSure").textContent=k;$("iSure").classList.toggle("az",k<=10);if(k<=0)topla()};
+  sayac=setInterval(tik,200);tik();
+}
+function izleYenile(){
+  if(R.faz!=="oyun")return;
+  $("iKisiler").replaceChildren(...R.oy.map(p=>{const d=el("div","kisi");
+    d.append(el("b","",p.ad),el("span","soluk",!p.conn?"bağlantısı koptu":p.bitti?"bitirdi":`${p.cevap.filter(Boolean).length}/${R.kat.length} yazdı`));return d}));
+}
+function topla(){
+  if(R.faz!=="oyun")return;
+  clearInterval(sayac);R.faz="topla";herkese({t:"dur"});$("iDurum").textContent="Cevaplar toplanıyor…";
+  const r=R;
+  setTimeout(()=>{if(R!==r)return;R.faz="karar";
+    const kisi=[...R.oy];
+    o={hakem:true,kat:R.kat,harf:R.harf,kisi,ad:kisi.map(p=>p.ad),puan:kisi.map(p=>p.puan),cevap:kisi.map(p=>p.cevap)};
+    o.gecerli=gecerliBul(o.cevap,o.harf);
+    if(!kisi.length)return hakemGoster();
+    sonucGoster()},1200);
+}
+function puanAcikla(){
+  R.sonMesaj={t:"sonuc",kat:o.kat,harf:o.harf,ad:o.ad,puan:o.puan,cevap:o.cevap,gecerli:o.gecerli};
+  o.kisi.forEach((p,i)=>p.puan+=o.turPuan[i]);
+  herkese(R.sonMesaj);hakemGoster();
+}
+function sonGoster(ad,puan){
+  const enb=Math.max(...puan),kz=ad.filter((_,i)=>puan[i]===enb);
+  $("kazanan").textContent=kz.length>1?"Berabere!":`${kz[0]} kazandı!`;
+  o={ad};puanListesi($("sonPuan"),puan);
+  $("tekrar").hidden=!R;$("tekrar").textContent=R?"Aynı odada yeni oyun":"Bir daha";
+  $("ayar").textContent=R?"Odayı kapat":"Odadan çık";ekran("son");
+}
+function odaKapat(){herkese({t:"atildi",neden:"Hakem odayı kapattı."});const p=R.peer;R=null;depo.yaz("isimSehirOda",null);clearInterval(sayac);setTimeout(()=>p.destroy(),500);ekran("giris")}
+
+/* --- Oyuncu --- */
+function katil(kod,ad){
+  if(!window.Peer)return hataYaz("Bağlantı kütüphanesi yüklenmedi. Sayfayı yenile.");
+  let kimlik=depo.al("isimSehirKimlik");if(!kimlik){kimlik=kodUret(20);depo.yaz("isimSehirKimlik",kimlik)}
+  K={kod,ad,kimlik,liste:[]};o={};hataYaz();
+  bekleGoster("Odaya bağlanıyor…",`Oda kodu: ${kod}`);baglan();uyanikTut();
+}
+function baglan(){
+  const k=K;k.peer?.destroy();k.conn=null;k.son=Date.now();$("bag").hidden=!k.girdi;
+  const p=k.peer=new Peer(peerAyar()),benim=()=>K===k&&k.peer===p;
+  p.on("open",()=>{if(!benim()||k.conn)return;
+    const c=k.conn=p.connect(ONEK+k.kod,{reliable:true});
+    c.on("open",()=>{k.son=Date.now();yolla(c,{t:"kat",ad:k.ad,kimlik:k.kimlik})});
+    c.on("data",m=>{if(benim()&&m){k.son=Date.now();$("bag").hidden=true;oyuncuMesaj(m)}});
+    c.on("close",()=>{if(benim())k.son=0})});
+  p.on("error",e=>{if(benim()&&e.type==="peer-unavailable"&&!k.girdi)ayril("Bu kodla açık oda bulunamadı.")});
+}
+function ayril(neden){const p=K?.peer;K=null;o={};clearInterval(sayac);$("bag").hidden=true;p?.destroy();hataYaz(neden);ekran("giris")}
+const cevapGonder=(c,bitti)=>yolla(K?.conn,{t:"cevap",no:o.no,c,bitti});
+function bekleGoster(b,y){$("bekleBaslik").textContent=b;$("bekleYazi").textContent=y;bekleListe();ekran("bekle")}
+function bekleListe(){$("bekleKisiler").hidden=!K.liste.length;$("bekleKisiler").replaceChildren(...K.liste.map(p=>{const d=el("div","kisi");d.append(el("b","",p.ad),el("span","soluk",p.var?`${p.puan} puan`:"bağlantısı koptu"));return d}))}
+function oyuncuMesaj(m){
+  if(m.t==="hos"){K.ad=m.ad;if(!K.girdi){K.girdi=true;bekleGoster(`Hoş geldin ${m.ad}`,"Hakem harfi seçince tur başlayacak.")}}
+  else if(m.t==="lobi"){K.liste=m.oy;bekleListe()}
+  else if(m.t==="tur"){
+    if(o.online&&o.no===m.no){ // kopup geri gelen oyuncu yazdıklarını kaybetmesin
+      if($("oyun").hidden)cevapGonder(o.son,true);else{bitis=Date.now()+m.kalan;cevapGonder(okuCevap(),false)}return}
+    o={online:true,kat:m.kat,no:m.no,tur:m.tur,harf:m.harf,sure:m.kalan/1000,ad:[K.ad]};turBaslat();
+  }
+  else if(m.t==="son10"){bitis=Math.min(bitis,Date.now()+m.kalan);$("durum").textContent=`${m.ad} bitirdi! Son 10 saniye`}
+  else if(m.t==="dur"){if(o.online)bitir()}
+  else if(m.t==="sonuc"){clearInterval(sayac);o={salt:true,kat:m.kat,harf:m.harf,ad:m.ad,puan:m.puan,cevap:m.cevap,gecerli:m.gecerli};sonucGoster()}
+  else if(m.t==="son")sonGoster(m.ad,m.puan);
+  else if(m.t==="atildi")ayril(m.neden);
+}
+let yazBekle;
+$("alanlar").addEventListener("input",()=>{if(!o.online)return;clearTimeout(yazBekle);yazBekle=setTimeout(()=>{if(o.online&&!$("oyun").hidden)cevapGonder(okuCevap(),false)},400)});
+setInterval(()=>{
+  if(K){if(Date.now()-K.son>12000)baglan();else yolla(K.conn,{t:"p"})}
+  if(R){let d=false;for(const p of R.oy)if(p.conn&&Date.now()-p.son>15000){p.conn.close();p.conn=null;d=true}if(d)kisiYenile()}
+},3000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(R||K))uyanikTut()});
+
+/* --- Admin paneli --- */
+let adminDon="giris";
+function katKaydet(k){KAT=k;try{localStorage.setItem("isimSehirKat",JSON.stringify(k))}catch{}katHata();katCiz()}
+function katHata(t){$("katHata").textContent=t||"";$("katHata").hidden=!t}
+function katCiz(){$("katListe").replaceChildren(...KAT.map((k,i)=>{const d=el("div","kisi");d.append(el("b","",k));
+  if(i){const y=el("button","yukari","Yukarı");y.type="button";y.setAttribute("aria-label",`${k} kategorisini yukarı al`);
+    y.onclick=()=>{const n=[...KAT];[n[i-1],n[i]]=[n[i],n[i-1]];katKaydet(n)};d.append(y)}
+  const b=el("button","","Sil");b.type="button";b.setAttribute("aria-label",`${k} kategorisini sil`);
+  b.onclick=()=>KAT.length>1?katKaydet(KAT.filter(x=>x!==k)):katHata("En az bir kategori kalmalı.");
+  d.append(b);return d}))}
+document.querySelectorAll("[data-admin]").forEach(b=>b.onclick=()=>{adminDon=R?"hakem":"giris";katHata();katCiz();ekran("admin")});
+$("adminGeri").onclick=()=>ekran(adminDon);
+$("katSifir").onclick=()=>katKaydet([...ASIL]);
+$("katForm").onsubmit=e=>{e.preventDefault();const k=$("katAd").value.trim().replace(/\s+/g," ");if(!k)return;
+  if(KAT.some(x=>kucuk(x)===kucuk(k)))return katHata("Bu kategori zaten var.");
+  if(KAT.length>=12)return katHata("En fazla 12 kategori olabilir.");
+  const asil=ASIL.find(x=>kucuk(x)===kucuk(k));$("katAd").value="";katKaydet([...KAT,asil||k])};
+
+$("odaKur").onclick=()=>{hataYaz();odaAc()};
+$("katilForm").onsubmit=e=>{e.preventDefault();const ad=$("kAd").value.trim(),kod=$("kKod").value.trim().toUpperCase();if(!ad||!kod)return;
+  try{localStorage.setItem("isimSehirAd",ad)}catch{}katil(kod,ad)};
+$("yerelAc").onclick=()=>ekran("yerel");
+$("yerelGeri").onclick=()=>ekran("giris");
+$("rastgele").onclick=()=>turAc();
+$("durdur").onclick=topla;
+$("odaKapat").onclick=()=>{if(confirm("Oda kapansın mı? Herkes çıkarılır."))odaKapat()};
+$("cik").onclick=()=>ayril();
+$("oyunBitir").onclick=()=>{
+  if(!R.oy.length)return;
+  const m={t:"son",ad:R.oy.map(p=>p.ad),puan:R.oy.map(p=>p.puan)};
+  herkese(m);R.sonMesaj=m;R.oy.forEach(p=>p.puan=0);R.tur=0;R.kul=[];kisiYenile();sonGoster(m.ad,m.puan);
+};
+$("davet").onclick=async()=>{
+  const url=`${location.origin}${location.pathname}?oda=${R.kod}`;
+  if(navigator.share){try{await navigator.share({title:"İsim Şehir Artist",text:`İsim şehir oynuyoruz, oda kodu ${R.kod}`,url});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);$("davet").textContent="Link kopyalandı";setTimeout(()=>$("davet").textContent="Davet linkini paylaş",2000)}catch{prompt("Linki kopyala:",url)}
+};
+try{$("kAd").value=localStorage.getItem("isimSehirAd")||""}catch{}
+const davetKod=new URLSearchParams(location.search).get("oda");
+if(davetKod){$("kKod").value=davetKod.toUpperCase().slice(0,5);$("kurAlan").hidden=true}
+else{const eski=depo.al("isimSehirOda");if(eski?.kod)odaAc(eski)} // hakem sayfayı yenilerse oda ve puanlar geri gelir
+
+</script>
+</body>
+</html>
