@@ -8,7 +8,7 @@ Oyna: https://enesis123.github.io/isim-sehir/
 
 1. Hakem **Oda kur, hakem ol** düğmesine basar ve davet linkini paylaşır.
 2. Gelenler adını yazıp oyuncu olarak katılır (en fazla 12 kişi).
-3. Hakem harfi seçer ya da rastgele başlatır. İlk bitiren olunca son 10 saniye başlar.
+3. Hakem harfi seçer ya da rastgele başlatır. Her "Bitti!" diyen süreyi 10 saniye azaltır (en az 5 saniye kalır). 3 kişi bitirince son 5 saniye sayılır.
 4. Hakem cevaplara dokunarak onaylar ya da iptal eder, sonra puanları açıklar.
 
 Hakem de oynar. Sadece yönetmek isterse oda ekranında **Ben oynamayayım, sadece hakem olayım** düğmesine basar.
