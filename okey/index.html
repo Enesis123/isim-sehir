@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#15473a">
 <title>101 Okey</title>
 <style>
-:root{--cuha:#1c5a49;--cuha2:#15473a;--koyu:#0f352b;--yazi:#fbf5e6;--soluk:#b5d0c3;--altin:#f7c548;--tas:#fffaf0;--ahsap:#9a6236;--ahsap2:#7b4a26;--kirmizi:#cf2e2e;--t:min(calc((100vw - 34px)/11),62px)}
+:root{--cuha:#1c5a49;--cuha2:#15473a;--koyu:#0f352b;--yazi:#fbf5e6;--soluk:#b5d0c3;--altin:#f7c548;--tas:#fffaf0;--ahsap:#9a6236;--ahsap2:#7b4a26;--kirmizi:#cf2e2e;--t:calc((100vw - 40px)/15)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
 body{margin:0;background:var(--cuha2);color:var(--yazi);font:16px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
@@ -46,9 +46,9 @@ details summary{font-weight:700;min-height:44px;display:flex;align-items:center;
 .per{display:flex;gap:1px;padding:3px;border-radius:6px;background:#0f352b80;height:max-content}.per.uyar{box-shadow:0 0 0 2.500px var(--altin);cursor:pointer}
 #yer .bos{margin:auto;color:var(--soluk);text-align:center;font-size:14px}
 #ben{border-radius:12px;padding:3px 6px;display:flex;align-items:center;gap:8px;font-size:14px;min-height:30px}#ben b{color:var(--altin)}#toplam{margin-left:auto;font-weight:700;text-align:right}
-#istaka{display:grid;grid-template-columns:repeat(11,var(--t));justify-content:center;gap:4px 1px;padding:6px 4px 9px;border-radius:12px;background:linear-gradient(var(--ahsap),var(--ahsap2));touch-action:none;user-select:none;-webkit-user-select:none}
-.yuva{width:var(--t);height:calc(var(--t)*1.36);border-radius:5px;background:#00000026}
-.tas{width:var(--t);height:calc(var(--t)*1.36);min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:calc(var(--t)*.15);background:var(--tas);box-shadow:inset 0 -2px 0 #d8c9a5,0 1px 2px #0006;font:800 calc(var(--t)*.6)/1 system-ui,sans-serif;touch-action:none;position:relative}
+#istaka{--o:1.8;--f:.78;display:grid;grid-template-columns:repeat(15,var(--t));justify-content:center;gap:4px 1px;padding:6px 4px 9px;border-radius:12px;background:linear-gradient(var(--ahsap),var(--ahsap2));touch-action:none;user-select:none;-webkit-user-select:none}
+.yuva{width:var(--t);height:calc(var(--t)*var(--o,1.36));border-radius:5px;background:#00000026}
+.tas{width:var(--t);height:calc(var(--t)*var(--o,1.36));min-height:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:calc(var(--t)*.15);background:var(--tas);box-shadow:inset 0 -2px 0 #d8c9a5,0 1px 2px #0006;font:800 calc(var(--t)*var(--f,.6))/1 system-ui,sans-serif;touch-action:none;position:relative}
 .tas i{font-style:normal;font-size:calc(var(--t)*.34);line-height:1;margin-top:1px}
 .r0{color:#cf2525}.r1{color:#1d1d22}.r2{color:#1a5fc4}.r3{color:#b06c00}
 .tas.okey{background:#ffe08a;box-shadow:inset 0 -2px 0 #d9a520,0 0 0 1.500px #d9a520}.tas.sec{transform:translateY(-7px);box-shadow:0 0 0 3px #fff,0 6px 8px #0007;z-index:2}.tas.yeni{animation:gel .5s}@keyframes gel{from{transform:translateY(-30px);opacity:0}}
@@ -62,10 +62,16 @@ details summary{font-weight:700;min-height:44px;display:flex;align-items:center;
 .goz{transform-box:fill-box;transform-origin:center;animation:kirp 4.4s infinite}@keyframes kirp{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
 .pelerin,.dis,.bant,.parmaklik,.uyku,.xgoz{display:none}
 @media(min-width:900px){
-  body{font-size:18px}:root{--t:min(62px,5.6vh)}#masa{padding:14px 24px;gap:10px}#ust button,#elNo{font-size:17px}
+  body{font-size:18px}body{--t:min(66px,7.4vh,calc((100vw - 90px)/15))}#istaka{--o:1.36;--f:.6}#masa{padding:14px 24px;gap:10px}#ust button,#elNo{font-size:17px}
   .rakip{padding:8px 14px;gap:12px}.rakip .yuz{width:46px;height:54px}.rakip b{font-size:18px}.rakip small{font-size:14px}.atik{--t:40px;min-width:40px;min-height:55px}
   #deste{width:56px;height:70px;font-size:24px}#orta{min-height:72px;gap:22px}.etiketli{--t:42px;font-size:16px}#yer{--t:36px;gap:10px;padding:12px}
   #sure{font-size:28px;min-width:64px}#ben{font-size:18px}#dugmeler{max-width:760px;width:100%;margin:0 auto}#dugmeler button{font-size:18px}h1{font-size:64px}.vitrin{--t:74px}.tas:not(.sec):hover{filter:brightness(1.04)}
+}
+@media(orientation:landscape) and (max-height:520px){
+  body{--t:min(calc((100vw - 40px)/15),11vh);font-size:15px}#istaka{--o:1.36;--f:.6;grid-area:ist;padding:4px}
+  #masa{display:grid;grid-template:"ust orta" auto "rak rak" auto "yer yer" minmax(0,1fr) "ben dug" auto "ist ist" auto/minmax(0,1fr) minmax(0,1.150fr);gap:4px 8px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
+  #ust{grid-area:ust}#rakipler{grid-area:rak}#orta{grid-area:orta;min-height:0}#yer{grid-area:yer;min-height:0;padding:5px;--t:23px}#ben{grid-area:ben}#dugmeler{grid-area:dug}
+  #ust button,#dugmeler button{min-height:40px}#deste{width:34px;height:40px}.etiketli,.atik{--t:26px}.atik{min-width:26px;min-height:36px}.rakip{padding:2px 8px}.rakip>div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
@@ -360,7 +366,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(S||K))uy
 
 
 /* ================= Ekran ================= */
-const KOL=11,YUVA=33;
+const KOL=15,SATIR=2,YUVA=KOL*SATIR;
 let raf=Array(YUVA).fill(null),sec=null,suruk=null,bekleyen=null,sonOlay=0,rafEl="";
 function tasEl(id,etiket="button"){
   const t=el(etiket,"tas"),v=deg(id),ok=okeyMi(id);if(etiket==="button")t.type="button";t.classList.add("r"+v.r);if(ok)t.classList.add("okey");
@@ -374,16 +380,16 @@ function rafEsle(v){
   if(sec!=null&&!raf.includes(sec))sec=null;
 }
 function yerlestir(gruplar,tek){
-  const s=[[],[],[]];
+  const s=Array.from({length:SATIR},()=>[]);
   gruplar.forEach(g=>{const r=s.find(r=>r.length+(r.length?1:0)+g.length<=KOL);if(r){if(r.length)r.push(null);r.push(...g)}else tek.push(...g)});
-  let ilk=[true,true,true];const kalan=[...tek];
+  const ilk=s.map(()=>true);const kalan=[...tek];
   s.forEach((r,i)=>{if(!kalan.length)return;if(r.length&&r.length<KOL-1)r.push(null);while(r.length<KOL&&kalan.length&&(r.length===0||r.at(-1)===null||!ilk[i])){r.push(kalan.shift());ilk[i]=false}});
   raf=s.flatMap(r=>[...r,...Array(KOL-r.length).fill(null)]);kalan.forEach(x=>raf[raf.indexOf(null)]=x);
 }
 const sirala=t=>t.sort((a,b)=>okeyMi(b)-okeyMi(a)||deg(a).r-deg(b).r||deg(a).s-deg(b).s);
 function dizSeri(h=V.el){const p=enIyi(h).perler.map(g=>perCoz(g).taslar),k=p.flat();yerlestir(p.sort((a,b)=>b.length-a.length),sirala(h.filter(x=>!k.includes(x))))}
 function dizCift(h=V.el){const p=ciftler(h),k=p.flat();yerlestir(p,sirala(h.filter(x=>!k.includes(x))))}
-function gruplar(){const g=[];for(let r=0;r<3;r++){let b=[];for(let c=0;c<=KOL;c++){const x=c<KOL?raf[r*KOL+c]:null;if(x!=null)b.push(x);else{if(b.length)g.push(b);b=[]}}}return g}
+function gruplar(){const g=[];for(let r=0;r<SATIR;r++){let b=[];for(let c=0;c<=KOL;c++){const x=c<KOL?raf[r*KOL+c]:null;if(x!=null)b.push(x);else{if(b.length)g.push(b);b=[]}}}return g}
 function acilacak(){const g=gruplar(),per=g.map(x=>[x,perCoz(x)]).filter(x=>x[1]),cift=g.filter(ciftMi),top=per.reduce((a,x)=>a+x[1].puan,0),a=V.kisi[V.ben].acti;
   if(a==="cift"||(!a&&cift.length>=5&&top<101))return{cift:true,g:cift,n:cift.length,ok:a?cift.length>0:cift.length>=5,top};return{cift:false,g:per.map(x=>x[0]),top,ok:a?per.length>0:top>=101,cn:cift.length}}
 function tasi(a,b){
