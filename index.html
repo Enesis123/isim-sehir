@@ -99,13 +99,30 @@ main:before{left:24px}
 .toplam.lider{background:#ffd23f;color:#22252e}
 .konfeti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
 .konfeti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;background:var(--r);animation:dus linear both}
+@media(min-width:900px){
+  body{font-size:18px;padding:28px}
+  main{max-width:1160px;min-height:calc(100dvh - 56px);padding:44px 56px 48px 92px;border-radius:20px}
+  main:before{left:60px}
+  .iki{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+  h2{font-size:36px}.soluk,legend,.durum{font-size:16px}legend{font-size:18px}
+  .logo{margin-bottom:24px}.kel{gap:8px;margin-bottom:10px}.logo i{width:70px;height:70px;border-radius:13px;font-size:44px}
+  .kod{font-size:64px}
+  .ana{min-height:62px;font-size:21px}.ikinci{min-height:54px}
+  .harfler{gap:9px}.harfler button{min-height:58px;font-size:26px}
+  .harf{width:88px;height:88px;font-size:58px}.ust{gap:22px;font-size:20px;margin-bottom:16px}.sure{min-width:92px;font-size:42px}
+  #alanlar,#cevaplar{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px;margin-bottom:20px;align-items:start}
+  .satir,.kat{margin:0}.satir b,.kat h3{font-size:17px;padding:6px 16px}.satir input,.isimler input{height:58px;font-size:25px;padding:0 16px}
+  .kim{flex-basis:120px;font-size:17px}.soz{font-size:23px}.not{font-size:14px}.cevap{min-height:52px;padding:8px 16px}
+  .kisi,.toplam{padding:12px 16px}.rozet{width:40px;height:40px;font-size:18px}
+  #izle,#son,#bekle,#admin,#yerel,#sira{max-width:680px;margin:0 auto}
+}
 @keyframes dus{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 </head>
 <body>
 <main id="app">
 
-<section id="giris">
+<section id="giris"><div class="iki"><div>
   <h1 class="logo" aria-label="İsim Şehir Artist"><span aria-hidden="true"><span class="kel"><i class="r0">İ</i><i class="r1">S</i><i class="r2">İ</i><i class="r3">M</i></span><span class="kel"><i class="r4">Ş</i><i class="r5">E</i><i class="r0">H</i><i class="r1">İ</i><i class="r2">R</i></span><span class="kel"><i class="r3">A</i><i class="r4">R</i><i class="r5">T</i><i class="r0">İ</i><i class="r1">S</i><i class="r2">T</i></span></span></h1>
   <p>Harf gelir, süre başlar. Boş kutu bırakma.</p>
   <p class="hata" id="girisHata" role="alert" hidden></p>
@@ -113,16 +130,17 @@ main:before{left:24px}
     <button class="ana" id="odaKur">Oda kur, hakem ol</button>
     <p class="soluk" style="margin-top:8px">Harfi sen seçersin, cevapları sen onaylarsın. İstersen sen de oynarsın.</p>
     <button class="ikinci sari" data-admin>Admin paneli</button>
-    <p class="ayrac">Ya da bir odaya katıl</p></div>
+    <p class="ayrac"></p></div></div><div>
+  <p class="ayrac">Bir odaya katıl</p>
   <form id="katilForm" class="isimler" autocomplete="off">
     <input id="kAd" maxlength="14" required aria-label="Adın" placeholder="Adın">
     <input id="kKod" maxlength="5" required aria-label="Oda kodu" placeholder="Oda kodu" autocapitalize="characters" autocorrect="off" spellcheck="false">
     <button class="ana turuncu" type="submit">Oyuncu olarak katıl</button></form>
   <p class="ayrac">Odasız oyna</p>
   <button class="ikinci pembe" id="yerelAc" style="margin:0">Bilgisayara karşı ya da tek telefonda</button>
-</section>
+</div></div></section>
 
-<section id="hakem" hidden>
+<section id="hakem" hidden><div class="iki"><div>
   <h2>Hakem sensin</h2>
   <p class="soluk" style="margin:0">Oda kodu</p>
   <p class="kod" id="odaKod"></p>
@@ -131,6 +149,7 @@ main:before{left:24px}
   <p class="ayrac" id="kisiBaslik" style="margin-top:0"></p>
   <div class="liste" id="kisiler"></div>
   <button class="ikinci" id="benOyna" style="margin:0 0 20px"></button>
+  </div><div>
   <fieldset><legend>Süre</legend><div class="sec">
     <label><input type="radio" name="hsure" value="60"><span>60 sn</span></label>
     <label><input type="radio" name="hsure" value="90" checked><span>90 sn</span></label>
@@ -141,7 +160,7 @@ main:before{left:24px}
   <button class="ikinci sari" data-admin>Admin paneli: kategoriler</button>
   <button class="ikinci" id="oyunBitir">Oyunu bitir, kazananı açıkla</button>
   <button class="ikinci" id="odaKapat">Odayı kapat</button>
-</section>
+</div></div></section>
 
 <section id="admin" hidden>
   <h2>Admin paneli</h2>

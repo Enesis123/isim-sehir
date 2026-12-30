@@ -66,8 +66,8 @@ input{width:100%;height:48px;padding:0 14px;border:2px solid var(--cizgi);border
 .gece .karanlik{opacity:.62}
 .isik{opacity:0;transition:opacity 1.4s;pointer-events:none}
 .gece .isik{opacity:1}
-.gunes,.ay{transition:transform 1.6s cubic-bezier(.4,0,.3,1)}
-.ay{transform:translateY(-90px)}.gece .ay{transform:none}.gece .gunes{transform:translateY(-90px)}
+.gunes,.ay{transition:transform 1.6s cubic-bezier(.4,0,.3,1),opacity 1.2s}
+.ay,.gece .gunes{transform:translateY(-90px);opacity:0}.gece .ay{transform:none;opacity:1}
 .bulut{animation:suzul 16s ease-in-out infinite alternate}
 @keyframes suzul{to{transform:translateX(26px)}}
 .duman circle{animation:duman 3.6s ease-out infinite;opacity:0}
@@ -103,6 +103,17 @@ input{width:100%;height:48px;padding:0 14px;border:2px solid var(--cizgi);border
 #bag{position:fixed;inset:auto 0 0;z-index:5;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#c7374a;color:#fff;text-align:center;font-weight:700}
 details{margin:10px 0}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
 details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
+@media(min-width:900px){
+  body{font-size:18px}
+  #app{max-width:none;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,32vw,500px)}
+  #sahne{overflow:hidden;display:grid;place-items:center;height:100dvh}
+  #sahne svg.mahalle{width:100%;height:100%;max-height:none;overflow:visible;padding:3vh 2vw}
+  #panel{border-radius:28px 0 0 28px;overflow:auto;height:100dvh;padding:32px 28px}
+  h1{font-size:38px}h2{font-size:26px}.soluk{font-size:16px}.kod{font-size:52px}
+  .kart{width:230px;height:240px}.yuzey{font-size:17px}.yuzey svg{width:92px;height:102px}.yuzey strong{font-size:24px}
+  #mesajlar{max-height:34vh}.balon{font-size:18px;max-width:300px;padding:9px 14px}
+  .ev.hedef:hover{filter:brightness(1.6)}
+}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -163,37 +174,38 @@ function ev(i){const [d,c]=EVR[i%EVR.length];
   <circle cx="0" cy="-54" r="5.500" fill="#fff" opacity=".85"/>
   <g fill="#4f8a4c"><circle cx="-33" cy="-3" r="6"/><circle cx="-26" cy="-1" r="4.500"/></g>`}
 
+const GENIS=matchMedia("(min-width:900px)");
 let M={imza:"",yer:[],h:0};
 function sahneKur(kisi){
-  const n=kisi.length,sut=n>6?3:2,sat=Math.max(1,Math.ceil(n/sut)),H=78+sat*122,gen=360/sut;
+  const n=kisi.length,sut=GENIS.matches?(n>6?4:n>4?3:2):n>6?3:2,sat=Math.max(1,Math.ceil(n/sut)),H=78+sat*122,W=GENIS.matches?sut*180:360,gen=W/sut,dar=gen<150;
   const yer=kisi.map((_,i)=>{const r=Math.floor(i/sut),son=r===sat-1&&n%sut?n%sut:sut;
-    const x=(360-son*gen)/2+gen*(i%sut+.5),y=78+r*122+92;return{x:x-(sut===3?15:20),y,kx:x+(sut===3?35:44),ky:y+5,cx:x}});
-  let s=`<svg class="mahalle" viewBox="0 0 360 ${H}" role="group" aria-label="Mahalle"><rect width="360" height="${H}" fill="#a9dcec"/>
-  <g class="gunes"><circle cx="312" cy="34" r="18" fill="#ffd54a"/></g><g class="bulut" fill="#fff" opacity=".9"><circle cx="60" cy="30" r="11"/><circle cx="74" cy="25" r="14"/><circle cx="90" cy="31" r="10"/><circle cx="196" cy="22" r="8"/><circle cx="207" cy="19" r="10"/><circle cx="219" cy="23" r="7"/></g>
-  <path d="M0 74Q60 42 130 64T260 56 360 70V${H}H0z" fill="#8ecb74"/><path d="M0 ${H*.55}Q120 ${H*.5} 200 ${H*.58}T360 ${H*.54}V${H}H0z" fill="#7dbd66"/>`;
-  for(let r=0;r<sat;r++)s+=`<path d="M-5 ${78+r*122+104}Q180 ${78+r*122+94} 365 ${78+r*122+104}" stroke="#ecd9ae" stroke-width="15" fill="none"/>`;
-  s+=yer.map((p,i)=>`<g class="ev" data-i="${i}" transform="translate(${p.x} ${p.y})"><g ${sut===3?'transform="scale(.86)"':""}>${ev(i)}</g></g>`).join("");
-  s+=`<rect class="karanlik" width="360" height="${H}" fill="#14153f"/><g class="isik"><g fill="#fff">${Array.from({length:16},(_,i)=>`<circle cx="${(i*83+17)%352}" cy="${(i*37+9)%58}" r="${1+i%2*.7}"/>`).join("")}</g>${yer.map(p=>`<g fill="#ffd97a"><circle cx="${p.x-(sut===3?18:21)}" cy="${p.y-24}" r="15" opacity=".25"/><circle cx="${p.x+(sut===3?18:21)}" cy="${p.y-24}" r="15" opacity=".25"/><rect x="${p.x-(sut===3?23:27)}" y="${p.y-(sut===3?28:33)}" width="11" height="11" rx="2"/><rect x="${p.x+(sut===3?13:16)}" y="${p.y-(sut===3?28:33)}" width="11" height="11" rx="2"/></g>`).join("")}</g>
-  <g class="ay"><circle cx="312" cy="34" r="17" fill="#fff4c9"/><circle cx="306" cy="30" r="3" fill="#e8d9a0"/><circle cx="317" cy="39" r="4" fill="#e8d9a0"/></g>`;
-  s+=yer.map((p,i)=>`<rect class="halka" data-h="${i}" x="${p.x-(sut===3?41:47)}" y="${p.y-(sut===3?78:90)}" width="${sut===3?82:94}" height="${sut===3?84:97}" rx="16"/>`).join("");
+    const x=(W-son*gen)/2+gen*(i%sut+.5),y=78+r*122+92;return{x:x-(dar?15:20),y,kx:x+(dar?35:44),ky:y+5,cx:x}});
+  let s=`<svg class="mahalle" viewBox="0 0 ${W} ${H}" role="group" aria-label="Mahalle"><rect x="-1500" y="-1500" width="4000" height="4000" fill="#a9dcec"/>
+  <g class="gunes"><circle cx="${W-48}" cy="34" r="18" fill="#ffd54a"/></g><g class="bulut" fill="#fff" opacity=".9"><circle cx="60" cy="30" r="11"/><circle cx="74" cy="25" r="14"/><circle cx="90" cy="31" r="10"/><circle cx="196" cy="22" r="8"/><circle cx="207" cy="19" r="10"/><circle cx="219" cy="23" r="7"/></g>
+  <path d="M-1500 74H0Q${W*.17} 42 ${W*.36} 64T${W*.72} 56 ${W} 70H2500V2500H-1500z" fill="#8ecb74"/><path d="M-1500 ${H*.55}H0Q${W*.33} ${H*.5} ${W*.55} ${H*.58}T${W} ${H*.54}H2500V2500H-1500z" fill="#7dbd66"/>`;
+  for(let r=0;r<sat;r++)s+=`<path d="M-1500 ${78+r*122+104}H-5Q${W/2} ${78+r*122+94} ${W+5} ${78+r*122+104}H2500" stroke="#ecd9ae" stroke-width="15" fill="none"/>`;
+  s+=yer.map((p,i)=>`<g class="ev" data-i="${i}" transform="translate(${p.x} ${p.y})"><g ${dar?'transform="scale(.86)"':""}>${ev(i)}</g></g>`).join("");
+  s+=`<rect class="karanlik" x="-1500" y="-1500" width="4000" height="4000" fill="#14153f"/><g class="isik"><g fill="#fff">${Array.from({length:W/22},(_,i)=>`<circle cx="${(i*83+17)%(W-8)}" cy="${(i*37+9)%58}" r="${1+i%2*.7}"/>`).join("")}</g>${yer.map(p=>`<g fill="#ffd97a"><circle cx="${p.x-(dar?18:21)}" cy="${p.y-24}" r="15" opacity=".25"/><circle cx="${p.x+(dar?18:21)}" cy="${p.y-24}" r="15" opacity=".25"/><rect x="${p.x-(dar?23:27)}" y="${p.y-(dar?28:33)}" width="11" height="11" rx="2"/><rect x="${p.x+(dar?13:16)}" y="${p.y-(dar?28:33)}" width="11" height="11" rx="2"/></g>`).join("")}</g>
+  <g class="ay"><circle cx="${W-48}" cy="34" r="17" fill="#fff4c9"/><circle cx="${W-54}" cy="30" r="3" fill="#e8d9a0"/><circle cx="${W-43}" cy="39" r="4" fill="#e8d9a0"/></g>`;
+  s+=yer.map((p,i)=>`<rect class="halka" data-h="${i}" x="${p.x-(dar?41:47)}" y="${p.y-(dar?78:90)}" width="${dar?82:94}" height="${dar?84:97}" rx="16"/>`).join("");
   s+=kisi.map((k,i)=>`<g class="kisi" data-k="${i}" style="transform:translate(${yer[i].kx}px,${yer[i].ky}px)"><g class="zipla">${karakter(k.tur)}</g></g>`).join("");
   s+=yer.map((p,i)=>`<text class="ad" data-ad="${i}" x="${p.cx}" y="${p.y+21}"></text>`).join("");
   s+=`<g id="yarasa"><g fill="#3a2350"><path class="kanat sol" d="M0 0Q-8-14-24-10-19-4-20 5-13 0-9 6-5 1 0 4z"/><path class="kanat sag" d="M0 0Q8-14 24-10 19-4 20 5 13 0 9 6 5 1 0 4z"/><ellipse rx="5.500" ry="7.500"/><path d="M-5-4-5-12-1-7zM5-4 5-12 1-7z"/></g><circle cx="-2" cy="-2" r="1.300" fill="#ffd54a"/><circle cx="2" cy="-2" r="1.300" fill="#ffd54a"/></g></svg>`;
   $("sahne").innerHTML=s;kisi.forEach((k,i)=>$("sahne").querySelector(`[data-ad="${i}"]`).textContent=k.ad);
-  M={imza:"",yer,h:H};
+  M={imza:"",yer,h:H,w:W};
 }
 const kg=i=>$("sahne").querySelector(`[data-k="${i}"]`),eg=i=>$("sahne").querySelector(`[data-i="${i}"]`);
 function yuruT(i,hedef){const g=kg(i),y=M.yer[i];if(!g)return;const h=hedef==null||hedef===i?{x:y.kx,y:y.ky}:{x:M.yer[hedef].x-4,y:M.yer[hedef].y+9};
   const t=`translate(${h.x}px, ${h.y}px)`;if(g.dataset.t===t||(!g.dataset.t&&(hedef==null||hedef===i))){g.dataset.t=t;return}
   g.dataset.t=t;g.classList.add("yuru");g.style.transform=t;clearTimeout(g._z);g._z=setTimeout(()=>g.classList.remove("yuru"),1500)}
 function yarasaUcur(i){
-  const y=$("yarasa");if(!y||!y.animate)return;const h=i==null?{x:180,y:M.h*.5}:M.yer[i];
+  const y=$("yarasa");if(!y||!y.animate)return;const h=i==null?{x:M.w/2,y:M.h*.5}:M.yer[i];
   const p=(x,yy,s=1.2)=>`translate(${x}px,${yy}px) scale(${s})`;
-  y.animate([{transform:p(312,34,.4),opacity:0},{transform:p(230,70),opacity:1,offset:.15},{transform:p(90,M.h*.45),offset:.4},{transform:p(h.x,h.y-50,1.6),offset:.62,opacity:1},{transform:p(h.x,h.y-46,1.6),offset:.74,opacity:1},{transform:p(-40,-30,.7),opacity:0}],{duration:3600,easing:"ease-in-out"});
+  y.animate([{transform:p(M.w-48,34,.4),opacity:0},{transform:p(230,70),opacity:1,offset:.15},{transform:p(90,M.h*.45),offset:.4},{transform:p(h.x,h.y-50,1.6),offset:.62,opacity:1},{transform:p(h.x,h.y-46,1.6),offset:.74,opacity:1},{transform:p(-40,-30,.7),opacity:0}],{duration:3600,easing:"ease-in-out"});
 }
 function balon(i,yazi){
   const y=M.yer[i];if(!y)return;$("sahne").querySelectorAll(`.balon[data-b="${i}"]`).forEach(b=>b.remove());
-  const b=el("div","balon",yazi);b.dataset.b=i;b.style.left=Math.min(76,Math.max(24,y.kx/3.6))+"%";b.style.top=Math.max(12,(y.ky-52)/M.h*100)+"%";
+  const b=el("div","balon",yazi);b.dataset.b=i;const a=$("sahne").getBoundingClientRect(),q=kg(i).getBoundingClientRect(),pay=Math.min(a.width*.24,160);b.style.left=Math.min(a.width-pay,Math.max(pay,q.left+q.width/2-a.left))+"px";b.style.top=Math.max(64,q.top-a.top-6)+"px";
   $("sahne").append(b);kg(i).classList.remove("konus");void kg(i).getBBox();kg(i).classList.add("konus");setTimeout(()=>b.remove(),4500);
 }
 
@@ -484,6 +496,7 @@ async function davet(){
   if(navigator.share){try{await navigator.share({title:"Mahallede Vampir Var",text:`Mahalleye gel, oda kodu ${V.kod}`,url});return}catch(e){if(e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(url);alert("Davet linki kopyalandı.")}catch{prompt("Linki kopyala:",url)}
 }
+GENIS.addEventListener("change",()=>{if(V){M.imza="";goster({...V,kalan:sureBitis-Date.now()})}else if(!K)giris()});
 const eski=new URLSearchParams(location.search).has("oda")?null:depo.al("vampirOda");
 giris();
 if(eski?.kod){S=eski;S.oy.forEach(p=>p.conn=null);S.kisi=S.kisi.map(x=>x.bot?x:S.oy.find(p=>p.kimlik===x.kimlik)||x);odaBaslat()}
