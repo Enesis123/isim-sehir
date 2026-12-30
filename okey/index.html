@@ -157,6 +157,7 @@ function perCoz(ids){
   }
   return son.sort((a,b)=>b.puan-a.puan)[0]||null;
 }
+const ciftPer=t=>({tip:"cift",taslar:t,deger:t.map((x,n)=>okeyMi(x)&&!okeyMi(t[1-n])?deg(t[1-n]):deg(x)),puan:0});
 const ciftMi=g=>g.length===2&&(okeyMi(g[0])||okeyMi(g[1])||anahtar(deg(g[0]))===anahtar(deg(g[1])));
 /* Yerdeki pere taş işleme: olursa yeni per, olmazsa null */
 function isle(per,id){
@@ -218,8 +219,9 @@ const HAMLE={
     const h=g.flat();if(new Set(h).size!==h.length||!h.every(x=>p.el.includes(x)))return"Bu taşlar elinde değil.";
     if(p.el.length-h.length<1)return"Atmak için elinde en az bir taş kalmalı.";if(S.aldi!=null&&!h.includes(S.aldi))return"Yandan aldığın taşı açarken kullanmalısın.";
     const cift=p.acti?p.acti==="cift":!!m.cift;let y;
-    if(cift){if(!g.every(ciftMi))return"Çiftlerden biri geçersiz.";if(!p.acti&&g.length<5)return"Çift açmak için en az 5 çift lazım.";y=g.map(t=>({tip:"cift",taslar:t,deger:t.map((x,n)=>okeyMi(x)&&!okeyMi(t[1-n])?deg(t[1-n]):deg(x)),puan:0}))}
-    else{y=g.map(perCoz);if(y.some(x=>!x))return"Perlerden biri geçersiz.";const t=y.reduce((a,x)=>a+x.puan,0);if(!p.acti&&t<101)return`Açmak için 101 lazım, sende ${t} var.`;if(!p.acti)olay(`${p.ad} ${t} ile açtı`)}
+    if(cift){if(!g.every(ciftMi))return"Çiftlerden biri geçersiz.";if(!p.acti&&g.length<5)return"Çift açmak için en az 5 çift lazım.";y=g.map(ciftPer)}
+    else{y=g.map(t=>p.acti&&ciftMi(t)?ciftPer(t):perCoz(t)); // açan, çift de indirebilir
+      if(y.some(x=>!x))return"Perlerden biri geçersiz.";const t=y.reduce((a,x)=>a+x.puan,0);if(!p.acti&&t<101)return`Açmak için 101 lazım, sende ${t} var.`;if(!p.acti)olay(`${p.ad} ${t} ile açtı`)}
     if(!p.acti){p.acti=cift?"cift":"seri";p.acmaTur=S.tur;if(cift)olay(`${p.ad} ${g.length} çiftle açtı`)}
     y.forEach(x=>S.yer.push({...x,sahip:i}));cikar(p,h);S.aldi=null},
   isle(p,i,m){
@@ -268,7 +270,7 @@ function botOyna(p){
   }
   if(!p.acti){const {g,top}=perleriAc(p);if(top>=101)HAMLE.ac(p,i,{g});else{const c=ciftler(p.el);if(c.length>=5)HAMLE.ac(p,i,{g:c.slice(0,Math.floor((p.el.length-1)/2)),cift:true})}}
   if(p.acti){
-    if(p.acti==="seri"){const{g}=perleriAc(p);if(g.length)HAMLE.ac(p,i,{g})}else{const c=ciftler(p.el).slice(0,Math.floor((p.el.length-1)/2));if(c.length)HAMLE.ac(p,i,{g:c})}
+    if(p.acti==="seri"){const{g}=perleriAc(p);if(g.length)HAMLE.ac(p,i,{g})}{const c=ciftler(p.el).slice(0,Math.floor((p.el.length-1)/2));if(c.length)HAMLE.ac(p,i,{g:c})}
     let d=true;while(d&&p.el.length>1){d=false;for(const x of [...p.el].sort((a,b)=>okeyMi(a)-okeyMi(b))){const y=S.yer.findIndex(y=>isle(y,x));if(y>=0&&!HAMLE.isle(p,i,{id:x,y})){d=true;break}}}
   }
   if(S.aldi!=null){HAMLE.geri(p,i);HAMLE.cek(p,i)}
@@ -387,11 +389,12 @@ function yerlestir(gruplar,tek){
   raf=s.flatMap(r=>[...r,...Array(KOL-r.length).fill(null)]);kalan.forEach(x=>raf[raf.indexOf(null)]=x);
 }
 const sirala=t=>t.sort((a,b)=>okeyMi(b)-okeyMi(a)||deg(a).r-deg(b).r||deg(a).s-deg(b).s);
-function dizSeri(h=V.el){const p=enIyi(h).perler.map(g=>perCoz(g).taslar),k=p.flat();yerlestir(p.sort((a,b)=>b.length-a.length),sirala(h.filter(x=>!k.includes(x))))}
+function dizSeri(h=V.el){const p=enIyi(h).perler.map(g=>perCoz(g).taslar),k=p.flat(),c=V.kisi[V.ben].acti?ciftler(h.filter(x=>!k.includes(x))):[],kc=c.flat();yerlestir([...p.sort((a,b)=>b.length-a.length),...c],sirala(h.filter(x=>!k.includes(x)&&!kc.includes(x))))}
 function dizCift(h=V.el){const p=ciftler(h),k=p.flat();yerlestir(p,sirala(h.filter(x=>!k.includes(x))))}
 function gruplar(){const g=[];for(let r=0;r<SATIR;r++){let b=[];for(let c=0;c<=KOL;c++){const x=c<KOL?raf[r*KOL+c]:null;if(x!=null)b.push(x);else{if(b.length)g.push(b);b=[]}}}return g}
 function acilacak(){const g=gruplar(),per=g.map(x=>[x,perCoz(x)]).filter(x=>x[1]),cift=g.filter(ciftMi),top=per.reduce((a,x)=>a+x[1].puan,0),a=V.kisi[V.ben].acti;
-  if(a==="cift"||(!a&&cift.length>=5&&top<101))return{cift:true,g:cift,n:cift.length,ok:a?cift.length>0:cift.length>=5,top};return{cift:false,g:per.map(x=>x[0]),top,ok:a?per.length>0:top>=101,cn:cift.length}}
+  if(a==="cift"||(!a&&cift.length>=5&&top<101))return{cift:true,g:cift,n:cift.length,ok:a?cift.length>0:cift.length>=5,top};
+  const inen=[...per.map(x=>x[0]),...(a?cift:[])];return{cift:false,g:inen,top,ok:a?inen.length>0:top>=101}}
 function tasi(a,b){
   if(a===b)return;const x=raf[a];raf[a]=null;if(raf[b]==null){raf[b]=x;return}
   const r=Math.floor(b/KOL)*KOL;let e=-1;for(let i=b+1;i<r+KOL;i++)if(raf[i]==null){e=i;break}
@@ -462,7 +465,7 @@ function sonucCiz(v){
 }
 function vitrin(){const d=el("div","vitrin");d.setAttribute("aria-hidden","true");OK={r:3,s:1};[9,36,63,78,104].forEach(x=>d.append(tasEl(x,"span")));return d}
 function kurallar(){const d=el("details"),u=el("ul");d.append(el("summary","","Kurallar"),u);
-  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır.","Okey ya da işlek taş atmak 101 cezadır. Sonunda en az puanı olan kazanır.",`Her tur ${SURE} saniye. Süre biterse taş otomatik atılır.`].forEach(x=>u.append(el("li","",x)));return d}
+  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan sonraki hamlelerde çiftlerini de yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır.","Okey ya da işlek taş atmak 101 cezadır. Sonunda en az puanı olan kazanır.",`Her tur ${SURE} saniye. Süre biterse taş otomatik atılır.`].forEach(x=>u.append(el("li","",x)));return d}
 function lobiCiz(v){
   const ic=[el("span","soluk","Oda kodu"),el("div","kod",v.kod)];if(v.evSahibi&&odaDurum)ic.push(el("p","soluk",odaDurum));
   const s=el("div","sira");s.append(dugme("Arkadaş çağır","",davet),dugme("Karakter değiştir","",()=>gonder({t:"tur"})));ic.push(s);
