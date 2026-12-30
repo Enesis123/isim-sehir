@@ -45,3 +45,9 @@ Oyna: https://enesis123.github.io/isim-sehir/vampir/
 Üçüncü oyun (`yarisma/`): en fazla 4 kişilik, şıklı bilgi yarışması. 12 soru, 3 joker, kendi sorularını ekleme.
 
 Oyna: https://enesis123.github.io/isim-sehir/yarisma/
+
+## 101 Okey
+
+Dördüncü oyun (`okey/`): 4 kişilik 101 Okey. Boş yerlere bilgisayar oturur.
+
+Oyna: https://enesis123.github.io/isim-sehir/okey/
