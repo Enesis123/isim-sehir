@@ -13,7 +13,11 @@ body.gece{--gok:#1b1c45;--panel:#25264f;--yazi:#f3efff;--soluk:#b9b5dc;--cizgi:#
 [hidden]{display:none!important}
 body{margin:0;background:var(--gok);color:var(--yazi);font:16px/1.4 ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif;transition:background 1.2s}
 #app{max-width:520px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-#sahne{position:relative}
+#sahneKap,#sahne{position:relative}
+#bar{position:absolute;top:10px;left:10px;z-index:3;display:flex;gap:8px}
+#bar button{background:#fff;color:#2b2438;box-shadow:0 2px 0 #0003;min-height:44px;font-size:15px}
+#barKod b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;font-size:17px}
+#barCik{color:#b32438!important}
 #sahne svg.mahalle{display:block;width:100%;max-height:62dvh;touch-action:manipulation}
 #panel{flex:1;background:var(--panel);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));transition:background 1.2s;position:relative}
 h1{font-size:30px;line-height:1.1;margin:0 0 8px;font-weight:800;text-wrap:balance}
@@ -109,6 +113,7 @@ details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
   #sahne{overflow:hidden;display:grid;place-items:center;height:100dvh}
   #sahne svg.mahalle{width:100%;height:100%;max-height:none;overflow:visible;padding:3vh 2vw}
   #panel{border-radius:28px 0 0 28px;overflow:auto;height:100dvh;padding:32px 28px}
+  #bar{top:20px;left:20px}#bar button{font-size:18px;min-height:50px;padding:8px 18px}#barKod b{font-size:22px}
   h1{font-size:38px}h2{font-size:26px}.soluk{font-size:16px}.kod{font-size:52px}
   .kart{width:230px;height:240px}.yuzey{font-size:17px}.yuzey svg{width:92px;height:102px}.yuzey strong{font-size:24px}
   #mesajlar{max-height:34vh}.balon{font-size:18px;max-width:300px;padding:9px 14px}
@@ -119,7 +124,8 @@ details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
 </head>
 <body>
 <div id="app">
-  <div id="sahne"></div>
+  <div id="sahneKap"><div id="sahne"></div>
+    <div id="bar" hidden><button type="button" id="barKod" aria-label="Oda kodunu paylaş"></button><button type="button" id="barCik">Çıkış</button></div></div>
   <div id="panel">
     <div id="icerik"></div>
     <div id="sohbetAlan" hidden><div id="mesajlar" aria-live="polite"></div>
@@ -237,7 +243,7 @@ function turBas(){
   sira.slice(1).forEach((p,i)=>p.rol=roller[i%4]);
   sira[0].bahane=sira.length<=4?roller[sira.length-1]:biri(roller);
   if(Math.random()<.6)biri(sira.slice(1)).deli=true;
-  Object.assign(S,{gece:0,sayac:0,hak:ins.length>=6?2:1,sonIsirik:null,sohbet:[],log:[],kazanan:null,sonuc:null});
+  Object.assign(S,{gece:0,sayac:0,hak:ins.length>=6?2:1,sonIsirik:null,sohbet:[],log:[],kazanan:null,sonuc:null,kacti:false});
   faz("rol",45);
 }
 function faz(f,sn){S.faz=f;S.basla=Date.now();S.bitis=sn?Date.now()+sn*1000:0;hepsine()}
@@ -318,7 +324,7 @@ function gorunum(p){
     kisi:ks.map(q=>({ad:q.ad,tur:q.tur,bot:!!q.bot,puan:q.puan||0,var:!!q.bot||bagliMi(q),isirik:icerde&&q.isirik,hapis:icerde&&q.hapis,
       hazir:["rol","gun"].includes(S.faz)?q.hazir:S.faz==="oy"?q.oyu!=null:false,...(son&&icerde&&!q.bot?{rol:q.rol,deli:q.deli}:{}),...(S.faz==="oysonuc"&&icerde&&!q.bot?{oyu:q.oyu}:{})}))};
   if(icerde)Object.assign(v,{rol:p.rol,bahane:p.rol==="vampir"?p.bahane:null,hazir:p.hazir,hedef:p.hedef,uyur:p.uyur,hedefler:hedefler(p),notlar:p.notlar,oyum:p.oyu,sayac:S.sayac,hak:S.hak,sonGun:sonGun(),sonIsirik:S.sonIsirik,sohbet:S.sohbet,
-    sonuc:S.faz==="oysonuc"||son?S.sonuc:null,kazanan:S.kazanan,log:son?S.log:null});
+    sonuc:S.faz==="oysonuc"||son?S.sonuc:null,kazanan:S.kazanan,kacti:!!S.kacti,log:son?S.log:null});
   return v;
 }
 function hepsine(){S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla()}
@@ -354,7 +360,19 @@ function gelen(c,m){
   }
   const p=S.oy.find(x=>x.conn===c);if(!p)return;p.son=Date.now();
   if(m.t==="p")return yolla(c,{t:"p"});
+  if(m.t==="cik")return cikan(p);
   komut(p,m);
+}
+function cikan(p){ // oyuncu bilerek ayrıldı
+  const c=p.conn;p.conn=null;setTimeout(()=>c?.close(),300);S.oy=S.oy.filter(x=>x!==p);
+  if(S.kisi.includes(p)&&!["lobi","son"].includes(S.faz)){p.kimlik="cikti-"+kodUret();
+    if(p.rol==="vampir"){S.kacti=true;return bitir("mahalle")}}
+  hepsine();hazirBak();
+}
+function cikis(){
+  if(S){if(confirm("Mahalleyi sen kurdun. Çıkarsan oda herkes için kapanır. Çıkılsın mı?"))odaKapat();return}
+  if(!K||!confirm("Oyundan çıkmak istiyor musun?"))return;
+  const k=K;yolla(k.conn,{t:"cik"});K=null;setTimeout(()=>k.peer?.destroy(),400);V=null;$("bag").hidden=true;girisHata="";giris();
 }
 function gonder(m){S?komut(benim(),m):yolla(K?.conn,m)}
 function katil(kod,ad){
@@ -384,6 +402,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(S||K))uy
 
 /* ================= Ekran ================= */
 function giris(){
+  $("bar").hidden=true;
   document.body.classList.remove("gece");sahneKur([0,1,2,5].map((t,i)=>({ad:["Lokum","Ponçik","Turşu","Fıstık"][i],tur:t})));
   $("sohbetAlan").hidden=true;$("alt").replaceChildren();
   const kod=new URLSearchParams(location.search).get("oda")?.toUpperCase().slice(0,5)||"";
@@ -410,6 +429,7 @@ function goster(v){
   const yeni=v.faz+v.gece!==sonFaz,ilk=!V;V=v;
   if(yeni){sonFaz=v.faz+v.gece;secim=null;clearTimeout(kapakli);kapakli=null;if(v.faz==="rol")kartAcik=false;scrollTo(0,0)}
   sureBitis=Date.now()+v.kalan;
+  $("bar").hidden=false;$("barKod").replaceChildren("Kod ",el("b","",v.kod));
   const imza=v.kisi.map(k=>k.ad+k.tur).join("|");
   if(imza!==M.imza){sahneKur(v.kisi);M.imza=imza;sonMesaj=v.sohbet?.at(-1)?.no||0}
   const gece=v.faz==="gece";document.body.classList.toggle("gece",gece);document.querySelector("meta[name=theme-color]").content=gece?"#1b1c45":"#a9dcec";
@@ -426,6 +446,7 @@ function goster(v){
   for(const m of v.sohbet||[])if(m.no>sonMesaj){sonMesaj=m.no;balon(m.i,m.y)}
   panelCiz(v);
 }
+$("barKod").onclick=()=>davet();$("barCik").onclick=cikis;
 const evSec=e=>{const g=e.target.closest(".ev.hedef");if(!g||!V)return;secim=+g.dataset.i;goster({...V,kalan:sureBitis-Date.now()})};
 $("sahne").addEventListener("click",evSec);
 $("sahne").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();evSec(e)}});
@@ -443,11 +464,11 @@ function panelCiz(v){
     if(v.evSahibi&&odaDurum)ic.push(el("p","soluk",odaDurum));
     const s=el("div","sira");s.append(dugme("Arkadaş çağır","",davet),dugme("Karakter değiştir","",()=>gonder({t:"tur"})));ic.push(s,el("p"));
     ic.push(kisiler(v,(k,i)=>[el("span","soluk",k.var?`${k.puan} puan`:"bağlantısı koptu"),...(v.evSahibi&&i!==v.ben?[dugme("Çıkar","",()=>{const p=S.oy[i];yolla(p.conn,{t:"at",neden:"Ev sahibi seni çıkardı."});const c=p.conn;setTimeout(()=>c?.close(),500);S.oy=S.oy.filter(x=>x!==p);hepsine()})]:[])]));
-    if(v.evSahibi){const b=dugme(n<ENAZ?`${ENAZ-n} kişi daha lazım`:"Oyunu başlat","ana",turBas);b.disabled=n<ENAZ;ic.push(b,dugme("Odayı kapat","tam",()=>{if(confirm("Oda kapansın mı?"))odaKapat()}))}
-    else ic.push(el("p","",n<ENAZ?"Arkadaşlarınız bekleniyor.":"Ev sahibi oyunu başlatacak."),dugme("Odadan çık","tam",()=>ayril()));
+    if(v.evSahibi){const b=dugme(n<ENAZ?`${ENAZ-n} kişi daha lazım`:"Oyunu başlat","ana",turBas);b.disabled=n<ENAZ;ic.push(b,dugme("Odayı kapat","tam",cikis))}
+    else ic.push(el("p","",n<ENAZ?"Arkadaşlarınız bekleniyor.":"Ev sahibi oyunu başlatacak."),dugme("Odadan çık","tam",cikis));
     ic.push(kurallar());
   }
-  else if(v.faz==="disari"){ic.push(el("h2","","Oyun sürüyor"),el("p","","Bu tur bitince sen de gireceksin."),dugme("Odadan çık","tam",()=>ayril()))}
+  else if(v.faz==="disari"){ic.push(el("h2","","Oyun sürüyor"),el("p","","Bu tur bitince sen de gireceksin."),dugme("Odadan çık","tam",cikis))}
   else if(v.faz==="rol"){
     const r=ROL[v.rol],vam=v.rol==="vampir";
     ic.push(baslik("Gizli rolün","Kartı açarken ekranını kimse görmesin.",true));
@@ -482,7 +503,7 @@ function panelCiz(v){
       kisiler(v,q=>[el("span","soluk",q.oyu==null?"oy vermedi":q.oyu<0?"pas":"oyu: "+v.kisi[q.oyu].ad)]))}
   else if(v.faz==="son"){
     const vam=v.kisi.find(k=>k.rol==="vampir");
-    ic.push(el("h1","",v.kazanan==="vampir"?"Vampir kazandı!":"Mahalle kazandı!"),el("p","",`Vampir ${vam.ad} idi.`),kisiler(v,k=>[el("span","soluk",ROL[k.rol].ad+(k.deli?" (deliydi)":"")),el("b","",k.puan+" puan")]));
+    ic.push(el("h1","",v.kazanan==="vampir"?"Vampir kazandı!":"Mahalle kazandı!"),el("p","",v.kacti?`Vampir ${vam.ad} oyundan kaçtı.`:`Vampir ${vam.ad} idi.`),kisiler(v,k=>[el("span","soluk",ROL[k.rol].ad+(k.deli?" (deliydi)":"")),el("b","",k.puan+" puan")]));
     if(v.evSahibi)ic.push(dugme("Bir tur daha","ana",()=>{S.faz="lobi";S.bitis=0;S.kisi=[];hepsine()}));else ic.push(el("p","soluk","Ev sahibi yeni turu başlatacak."));
     const d=el("details");d.append(el("summary","","Geceleri aslında ne oldu?"));v.log.forEach(g=>{const n=el("div","not");n.append(el("b","",`${g.gece}. gece`));g.satir.forEach(x=>n.append(el("div","",x)));d.append(n)});alt.push(d);
   }

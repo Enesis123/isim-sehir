@@ -97,6 +97,10 @@ main:before{left:24px}
 .rozet{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--r);color:var(--t);font:800 15px system-ui,sans-serif}
 .toplam{align-items:center;gap:10px}.toplam .ad{flex:1;min-width:0;overflow-wrap:anywhere}
 .toplam.lider{background:#ffd23f;color:#22252e}
+#bar{display:flex;gap:8px;margin-bottom:8px}
+#bar button{min-height:44px;padding:6px 14px;border:2px solid var(--cizgi);border-radius:10px;background:var(--kart);font-weight:700}
+#barKod b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em}
+#barCik{margin-left:auto;color:var(--yanlis)}
 .konfeti{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
 .konfeti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;background:var(--r);animation:dus linear both}
 @media(min-width:900px){
@@ -121,6 +125,7 @@ main:before{left:24px}
 </head>
 <body>
 <main id="app">
+<div id="bar" hidden><button type="button" id="barKod" aria-label="Oda kodunu paylaş"></button><button type="button" id="barCik">Çıkış</button></div>
 
 <section id="giris"><div class="iki"><div>
   <h1 class="logo" aria-label="İsim Şehir Artist"><span aria-hidden="true"><span class="kel"><i class="r0">İ</i><i class="r1">S</i><i class="r2">İ</i><i class="r3">M</i></span><span class="kel"><i class="r4">Ş</i><i class="r5">E</i><i class="r0">H</i><i class="r1">İ</i><i class="r2">R</i></span><span class="kel"><i class="r3">A</i><i class="r4">R</i><i class="r5">T</i><i class="r0">İ</i><i class="r1">S</i><i class="r2">T</i></span></span></h1>
@@ -291,7 +296,15 @@ const karis=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(
 const hafiza={al(){try{return +localStorage.getItem("isimSehirRekor")||0}catch{return 0}},yaz(v){try{localStorage.setItem("isimSehirRekor",v)}catch{}}};
 let o={},sayac=null,bitis=0;
 
-function ekran(id){for(const s of document.querySelectorAll("section"))s.hidden=s.id!==id;scrollTo(0,0)}
+function ekran(id){for(const s of document.querySelectorAll("section"))s.hidden=s.id!==id;scrollTo(0,0);
+  $("bar").hidden=!["sira","oyun","sonuc","izle","son","bekle"].includes(id);
+  const kod=R?.kod||K?.kod;$("barKod").hidden=!kod;$("barKod").replaceChildren("Kod ",el("b","",kod||""))}
+function cikis(){
+  if(R){if(confirm("Odayı sen kurdun. Çıkarsan oda herkes için kapanır. Çıkılsın mı?"))odaKapat();return}
+  if(!confirm("Oyundan çıkmak istiyor musun?"))return;
+  if(K)return ayril();
+  clearInterval(sayac);o={};rekorYaz();ekran("giris");
+}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const rozet=(ad,i)=>{const e=el("i",`rozet r${i%6}`,ad.trim()[0]?.toLocaleUpperCase("tr")||"?");e.setAttribute("aria-hidden","true");return e};
 function konfeti(){
@@ -432,7 +445,7 @@ function hakemPeer(){
   $("odaDurum").textContent="Oda açılıyor…";
   p.on("open",()=>{if(R===r)$("odaDurum").textContent="Oda açık. Bu sayfa açık kaldığı sürece oyun sürer."});
   p.on("connection",c=>{c.on("data",m=>{if(R===r&&m)hakemMesaj(c,m)});
-    c.on("close",()=>{if(R!==r)return;const q=r.oy.find(x=>x.conn===c);if(q){q.conn=null;kisiYenile()}})});
+    c.on("close",()=>{if(R!==r)return;const q=r.oy.find(x=>x.conn===c);if(q){q.conn=null;kisiYenile();if(r.faz==="oyun"&&r.oy.some(x=>x.conn)&&r.oy.filter(x=>x.conn).every(x=>x.bitti))topla()}})});
   const onar=()=>setTimeout(()=>{if(R!==r||r.peer!==p)return;if(p.destroyed)hakemPeer();else if(p.disconnected)p.reconnect()},3000);
   p.on("disconnected",()=>{if(R===r)$("odaDurum").textContent="Sunucuya yeniden bağlanıyor…";onar()});
   p.on("error",e=>{if(e.type!=="peer-unavailable")onar()});
@@ -610,10 +623,11 @@ $("oyunBitir").onclick=()=>{
   const m={t:"son",ad:R.oy.map(p=>p.ad),puan:R.oy.map(p=>p.puan)};
   herkese(m);R.sonMesaj=m;R.oy.forEach(p=>p.puan=0);R.tur=0;R.kul=[];kisiYenile();sonGoster(m.ad,m.puan);
 };
+$("barCik").onclick=cikis;$("barKod").onclick=()=>$("davet").onclick();
 $("davet").onclick=async()=>{
-  const url=`${location.origin}${location.pathname}?oda=${R.kod}`;
-  if(navigator.share){try{await navigator.share({title:"İsim Şehir Artist",text:`İsim şehir oynuyoruz, oda kodu ${R.kod}`,url});return}catch(e){if(e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(url);$("davet").textContent="Link kopyalandı";setTimeout(()=>$("davet").textContent="Davet linkini paylaş",2000)}catch{prompt("Linki kopyala:",url)}
+  const url=`${location.origin}${location.pathname}?oda=${R?.kod||K.kod}`;
+  if(navigator.share){try{await navigator.share({title:"İsim Şehir Artist",text:`İsim şehir oynuyoruz, oda kodu ${R?.kod||K.kod}`,url});return}catch(e){if(e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);$("barKod").textContent="Link kopyalandı";$("davet").textContent="Link kopyalandı";setTimeout(()=>{$("davet").textContent="Davet linkini paylaş";const k=R?.kod||K?.kod;if(k)$("barKod").replaceChildren("Kod ",el("b","",k))},2000)}catch{prompt("Linki kopyala:",url)}
 };
 try{$("kAd").value=localStorage.getItem("isimSehirAd")||""}catch{}
 const davetKod=new URLSearchParams(location.search).get("oda");
