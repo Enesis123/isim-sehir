@@ -39,6 +39,7 @@ details summary{font:20px/1.1 Palavra,sans-serif;min-height:46px;display:flex;al
 .balon{position:relative;padding:7px 12px;border-radius:14px;background:var(--krem);color:#2a1606;font:19px/1.1 Palavra,sans-serif;white-space:nowrap;animation:cik .28s cubic-bezier(.3,1.7,.5,1)}.balon:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--krem)}.balon.bagir{background:var(--kirmizi);color:#fff;font-size:22px}.balon.bagir:after{border-top-color:var(--kirmizi)}
 @keyframes cik{from{transform:scale(.3);opacity:0}}
 #cemberim{width:34px;height:34px;border-width:3px}
+#bKam{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:calc(var(--alt,200px) + 8px);min-height:44px;padding:4px 12px 4px 10px;display:flex;align-items:center;gap:7px;font-size:15px;background:#2a1631d9;box-shadow:none}#bKam svg{width:22px;height:22px}
 /* alt panel */
 #alt{position:fixed;inset:auto 0 0;padding:8px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:linear-gradient(#160d1c00,#160d1ce0 26px);display:grid;gap:9px;justify-items:center}
 #durum{display:flex;align-items:center;gap:9px;max-width:560px;min-height:44px;font-weight:600;line-height:1.25;text-align:center;text-wrap:balance}
@@ -67,14 +68,15 @@ details summary{font:20px/1.1 Palavra,sans-serif;min-height:46px;display:flex;al
 <div id="damga" role="status" hidden></div>
 <div id="masa" hidden>
   <div id="ust"><div id="masaK"><img id="kosKart" alt=""><div><b id="kosAd"></b><span id="kosTop"></span><span id="kosSay"></span></div></div><button type="button" id="barKod" aria-label="Oda kodunu paylaş"></button><button type="button" id="bSes"></button><button type="button" id="barCik">Çıkış</button></div>
+  <button type="button" id="bKam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg><span></span></button>
   <div id="alt"><div id="durum"><span id="sure"></span><span id="yazi" role="status"></span><i id="cemberim" class="cember" role="img"></i></div><div id="el"></div><div id="dug"></div><div id="surat"></div></div>
 </div>
 <div id="menu"></div>
 <div id="uyari" role="alert" hidden></div>
 <div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
 <script src="../peerjs.min.js"></script>
-<script src="sahne.min.js?2"></script>
+<script src="sahne.min.js?4"></script>
 <script src="kural.js?2"></script>
-<script src="oyun.js?3"></script>
+<script src="oyun.js?4"></script>
 </body>
 </html>

@@ -37,7 +37,7 @@ function kart(tip, p) { const g = new T.Group(), o = new T.Mesh(KG, kartMat[tip]
 function doku(w, h, fn, tx = 1, ty = 1) { const c = document.createElement("canvas"); c.width = w; c.height = h; fn(c.getContext("2d")); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(tx, ty); t.anisotropy = 8; return t }
 let ampul, isik, kirIsik, yesIsik, toz, konfeti, masaKart, masaGr;
 function mekan() {
-  sahne.background = new T.Color("#160d1c"); sahne.fog = new T.Fog("#160d1c", 24, 46);
+  sahne.background = new T.Color("#160d1c"); sahne.fog = new T.Fog("#160d1c", 34, 70);
   sahne.add(new T.HemisphereLight("#b79ad6", "#6a3a3c", 1.25));
   isik = new T.SpotLight("#ffd9a0", 150, 26, .74, .55, 1.7); isik.position.set(0, 9.2, 1.2); isik.target.position.set(0, .8, -.4); isik.castShadow = true; isik.shadow.mapSize.set(1536, 1536); isik.shadow.bias = -.0004; isik.shadow.normalBias = .03; isik.shadow.camera.near = 3; sahne.add(isik, isik.target);
   const on = new T.DirectionalLight("#ffe3c4", 1.25); on.position.set(1.5, 5, 9); sahne.add(on);[["#e2557f", -7, -5], ["#3fb8b0", 7, -5]].forEach(([r, x, z]) => { const l = new T.PointLight(r, 34, 15, 1.6); l.position.set(x, 3.4, z); sahne.add(l) });
@@ -141,7 +141,7 @@ function kartAc(kartlar, uygun) { // son atılanlar kalkar, tek tek döner
   });
 }
 /* Turun kartı masada, ortada ayakta */
-function masaKartiKoy(tip, ilk) { if (masaKart) sahne.remove(masaKart); masaKart = null; if (!tip) return; const g = masaKart = kart(tip, sahne), kn = x => { g.scale.setScalar(1.1 * x + .001); g.position.set(0, MY + .2 + (1 - x) * 1.6, -1); g.rotation.set(-1.02, 0, (1 - x) * 9) }; ag(kutu(.56, .06, .12, .02), m("#d9a441", .28, { metalness: .85 }), g, 0, -.37, .02); ag(kutu(.3, .5, .03, .01), m("#5b3020", .5), g, 0, 0, -.03); if (ilk) kn(1); else tween(1, kn, E.cik, .25) }
+function masaKartiKoy(tip, ilk) { if (masaKart) sahne.remove(masaKart); masaKart = null; if (!tip) return; const g = masaKart = kart(tip, sahne), kn = x => { g.userData.x = x }; ag(kutu(.56, .06, .12, .02), m("#d9a441", .28, { metalness: .85 }), g, 0, -.37, .02); ag(kutu(.3, .5, .03, .01), m("#5b3020", .5), g, 0, 0, -.03); if (ilk) kn(1); else tween(1, kn, E.cik, .25) }
 
 /* ---- Sembol baloncukları: ter, nota, öfke ---- */
 const sem = {}; function sembol(ad) { return sem[ad] ||= new T.SpriteMaterial({ transparent: true, depthWrite: false, map: doku(128, 128, x => { x.translate(64, 64); x.lineCap = x.lineJoin = "round"; if (ad === "ter") { x.fillStyle = "#8fdcff"; x.beginPath(); x.moveTo(0, -46); x.bezierCurveTo(44, 8, 30, 44, 0, 44); x.bezierCurveTo(-30, 44, -44, 8, 0, -46); x.fill(); x.fillStyle = "#ffffffaa"; x.beginPath(); x.ellipse(-12, 16, 6, 13, .3, 0, TAU); x.fill() } if (ad === "islik") { x.fillStyle = x.strokeStyle = "#ffe08a"; x.lineWidth = 9; x.beginPath(); x.ellipse(-16, 30, 18, 14, -.3, 0, TAU); x.fill(); x.beginPath(); x.moveTo(0, 28); x.lineTo(0, -42); x.quadraticCurveTo(30, -30, 26, -4); x.stroke() } if (ad === "kiz") { x.strokeStyle = "#ff5a4a"; x.lineWidth = 13;[0, 1, 2, 3].forEach(i => { x.save(); x.rotate(i * Math.PI / 2); x.beginPath(); x.moveTo(12, -46); x.quadraticCurveTo(14, -14, 46, -12); x.stroke(); x.restore() }) } if (ad === "sok") { x.fillStyle = "#ffe08a"; x.beginPath(); x.moveTo(-13, -50); x.lineTo(13, -50); x.lineTo(7, 14); x.lineTo(-7, 14); x.fill(); x.beginPath(); x.arc(0, 36, 11, 0, TAU); x.fill() } if (ad === "goz") { x.fillStyle = "#ffe08a"; x.beginPath(); for (let i = 0; i < 8; i++) { const q = i / 8 * TAU, r = i % 2 ? 12 : 46; x.lineTo(Math.cos(q) * r, Math.sin(q) * r) } x.fill() } if (ad === "sirit") { x.strokeStyle = "#ffe08a"; x.lineWidth = 11;[-.5, 0, .5].forEach(a => { x.save(); x.rotate(a); x.beginPath(); x.moveTo(0, -20); x.lineTo(0, -46); x.stroke(); x.restore() }) } }) }) }
@@ -151,11 +151,17 @@ function suratGoster(rel, ad) {
 }
 
 /* ---- Kamera ---- */
-let cekim = { ad: "ev" }; const kp = V3(0, 9, 14), kb = V3(0, 1, 0), hp = V3(0, 0, 0), hb = V3(0, 0, 0);
+let cekim = { ad: "ev" }, elde = false;
+/* Oyuncunun seçtiği bakış: az = çevrede dönüş, eg = eğim (null: ekrana göre), zm = uzaklık çarpanı */
+const bakis = { az: 0, eg: null, zm: 1 };
+export function bak(o, surukle = false) { Object.assign(bakis, o); elde = surukle; const e = bakis.eg ?? (W / H < .8 ? 34 : 25); return { ...bakis, eg: e } } const kp = V3(0, 9, 14), kb = V3(0, 1, 0), hp = V3(0, 0, 0), hb = V3(0, 0, 0);
 function hedef() {
   const c = cekim, d = c.rel != null ? kol[c.rel].d : null, tan = Math.tan(kam.fov * Math.PI / 360), en = (W - solB) / H, acik = clamp((H - hudAlt - ustB - 6) / H, .3, 1);
   const uzak = (yariW, yariH) => Math.max(yariW / (tan * en), yariH / (tan * acik)), koy = (x, y, z, u, egim, yn) => { hb.set(x, y, z); const e = egim * Math.PI / 180; hp.set(x + yn.x * Math.cos(e) * u, y + Math.sin(e) * u, z + yn.z * Math.cos(e) * u) }, dik = en < .8, on = V3(0, 0, 1);
-  if (c.ad === "ev") koy(0, dik ? 1.25 : 1.85, dik ? -.7 : -.75, uzak(dik ? 2.8 : 3.17, dik ? 2.5 : 1.95), dik ? 34 : 25, on);
+  if (c.ad === "ev") {
+    const a = bakis.az * Math.PI / 180, yn = V3(Math.sin(a), 0, Math.cos(a)), e0 = dik ? 34 : 25, e = bakis.eg ?? e0, t = clamp((e - e0) / (74 - e0)), ar = (p, q) => p + (q - p) * t, s2 = Math.sin(a) ** 2, geri = ar(.72, 0);
+    koy(-yn.x * geri, ar(dik ? 1.25 : 1.85, 1.3), -yn.z * geri, uzak(ar(dik ? 2.8 : 3.17, 3.4) + s2 * .45, ar(dik ? 2.5 : 1.95, 3.3)) * bakis.zm, e, yn);
+  }
   else if (c.ad === "lobi") koy(0, 1.65, -1.6, uzak(3.65, 1.5), 9, on);
   else if (c.ad === "kart") koy(0, MY + .65, .3, uzak(1.15, 1.15), 38, on);
   else if (c.ad === "cark") koy(d.x * .85, MY + .28, d.z * .85, uzak(1.75, 1.75), 40, d.clone().negate());
@@ -163,9 +169,9 @@ function hedef() {
   else if (c.ad === "kazanan") { const b = d.clone().negate().applyAxisAngle(V3(0, 1, 0), .35); koy(d.x * (R - .1), 1.95, d.z * (R - .1), uzak(1.35, 1.3), 10, b) }
 }
 function kamera(dt) {
-  hedef(); const y = az ? 1 : 1 - Math.exp(-dt * (cekim.ad === "delik" ? 5 : 3)); kp.lerp(hp, y); kb.lerp(hb, y); kam.position.copy(kp); if (sars > 0 && !az) { sars = Math.max(0, sars - dt); const s = sars * .16; kam.position.x += (Math.random() - .5) * s; kam.position.y += (Math.random() - .5) * s } kam.lookAt(kb);
-  const c = cekim, d = c.rel != null ? kol[c.rel].d : null; kol.forEach((k, i) => { let g = true; if (i === 0) g = c.ad !== "ev" && c.ad !== "kart"; if (d && i !== c.rel && c.ad !== "kazanan" && k.d.dot(d) < -.25) g = false; if (c.ad === "kazanan" && i !== c.rel) g = k.d.dot(d) > -.3 && i !== 0; k.dus.userData.g = g; const dustu = k.dus.position.y < -7; k.dus.visible = g && !dustu; k.yelp.visible = g && !!k.kar && c.ad !== "kazanan" && c.ad !== "lobi" });
-  if (masaKart) masaKart.visible = c.ad === "ev";
+  hedef(); const y = az ? 1 : 1 - Math.exp(-dt * (elde && cekim.ad === "ev" ? 16 : cekim.ad === "delik" ? 5 : 3)); kp.lerp(hp, y); kb.lerp(hb, y); kam.position.copy(kp); if (sars > 0 && !az) { sars = Math.max(0, sars - dt); const s = sars * .16; kam.position.x += (Math.random() - .5) * s; kam.position.y += (Math.random() - .5) * s } kam.lookAt(kb);
+  const c = cekim, d = c.rel != null ? kol[c.rel].d : null; kol.forEach((k, i) => { let g = true; if (i === 0) g = c.ad !== "ev" && c.ad !== "kart"; if (c.ad === "ev") { const u = Math.hypot(kp.x, kp.z) || 1, ay = (k.d.x * kp.x + k.d.z * kp.z) / u; g = ay < .72 || Math.atan2(kp.y - 1.3, u) > .95 } if (d && i !== c.rel && c.ad !== "kazanan" && k.d.dot(d) < -.25) g = false; if (c.ad === "kazanan" && i !== c.rel) g = k.d.dot(d) > -.3 && i !== 0; k.dus.userData.g = g; const dustu = k.dus.position.y < -7; k.dus.visible = g && !dustu; k.yelp.visible = g && !!k.kar && c.ad !== "kazanan" && c.ad !== "lobi" });
+  if (masaKart) { masaKart.visible = c.ad === "ev"; const x = masaKart.userData.x ?? 1, a = Math.atan2(kp.x, kp.z); masaKart.scale.setScalar(1.1 * x + .001); masaKart.position.set(-Math.sin(a), MY + .2 + (1 - x) * 1.6, -Math.cos(a)); masaKart.rotation.set(-1.02, a, (1 - x) * 9, "YXZ") }
 }
 function boyut() { W = innerWidth; H = innerHeight; r3.setPixelRatio(Math.min(devicePixelRatio, 2)); r3.setSize(W, H, false); kam.aspect = W / H; gorus() }
 function gorus() { kam.setViewOffset(W, H, -solB / 2, (hudAlt - ustB) / 2, W, H); kam.updateProjectionMatrix() }
@@ -175,7 +181,7 @@ let V = null, kareler = [], etiketFn = null;
 const relOf = (v, i) => (i - v.ben + 4) % 4;
 function guncelle(v) {
   const o = V, ilk = !o || o.kod !== v.kod; V = v; const lobi = v.faz === "lobi", yeni = ilk || o.faz !== v.faz || o.turNo !== v.turNo; if (ilk || (o.faz === "lobi") !== lobi) { konum(lobi); yiginSil() }
-  v.kisi.forEach((p, i) => { const r = relOf(v, i); if (!(v.faz === "cark" && v.cark.k === i && v.cark.yandi)) { koltukKur(r, p.tur, lobi || p.can ? "can" : p.donus ? "bos" : "hayalet"); kol[r].dus.visible = true; if (!lobi) kol[r].dus.position.y = 0 } if (!lobi && r) yelpaze(r, p.can ? p.n : 0); else if (lobi) yelpaze(r, 0) });
+  v.kisi.forEach((p, i) => { const r = relOf(v, i); if (!(v.faz === "cark" && v.cark.k === i && v.cark.yandi)) { koltukKur(r, p.tur, lobi || p.can ? "can" : p.donus ? "bos" : "hayalet"); kol[r].dus.visible = true; if (!lobi) kol[r].dus.position.y = 0 } yelpaze(r, !lobi && p.can ? p.n : 0) });
   if (lobi) { cekim = { ad: "lobi" }; masaKartiKoy(null); carkKapat(); return }
   if (ilk || o.masa !== v.masa || o.turNo !== v.turNo) { yiginSil(); masaKartiKoy(v.masa, ilk); if (!ilk) ses("dagit") }
   if (v.son && v.sonNo !== (ilk || o.turNo !== v.turNo ? 0 : o.sonNo)) kartAt(relOf(v, v.son.k), v.son.n, ilk);
