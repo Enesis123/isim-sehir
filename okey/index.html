@@ -54,6 +54,9 @@ details summary{font-weight:700;min-height:44px;display:flex;align-items:center;
 .tas.okey{background:#ffe08a;box-shadow:inset 0 -2px 0 #d9a520,0 0 0 1.500px #d9a520}.tas.islek{background:#c9f5d6;box-shadow:inset 0 -2px 0 #58b877,0 0 0 2px #35c46a}.tas.okeyalir{background:#ffe08a;box-shadow:0 0 0 3px #ff8a1f;animation:nabiz .7s infinite alternate}@keyframes nabiz{to{box-shadow:0 0 0 5px #ff8a1f99}}
 .per.okeyver{box-shadow:0 0 0 3px #ff8a1f;cursor:pointer}
 .tas.sec{transform:translateY(-7px);box-shadow:0 0 0 3px #fff,0 6px 8px #0007;z-index:2}.tas.yeni{animation:gel .5s}@keyframes gel{from{transform:translateY(-30px);opacity:0}}
+.tas.ters{color:transparent;background:#f3e6c8;box-shadow:inset 0 -2px 0 #d8c9a5,inset 0 0 0 calc(var(--t)*.12) #fffaf0,0 1px 2px #0006}.tas.don{animation:don .28s}@keyframes don{from{transform:rotateY(90deg)}}
+.ceza{flex:none;padding:1px 7px;border-radius:99px;background:var(--kirmizi);color:#fff;font-size:12px;line-height:1.4;font-weight:800;white-space:nowrap}.rakip .ceza{position:absolute;left:3px;bottom:-6px;z-index:1;padding:0 5px}.ceza.vur{animation:vur .6s}@keyframes vur{from{transform:scale(2.4);opacity:0}}
+#uyari.kotu{background:var(--kirmizi);color:#fff}
 .yuva.uygun{background:#8df0b459}
 .suruk{position:fixed!important;z-index:20;pointer-events:none;transform:scale(1.2)!important}
 #dugmeler{display:grid;grid-template-columns:1fr 1fr 1fr 1.300fr 1.200fr;gap:6px}#dugmeler button{padding:4px 2px;font-size:14px;min-height:46px;line-height:1.1}
@@ -397,14 +400,15 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&(S||K))uy
 
 /* ================= Ekran ================= */
 const KOL=15,SATIR=2,YUVA=KOL*SATIR;
-let raf=Array(YUVA).fill(null),sec=null,suruk=null,bekleyen=null,sonOlay=0,rafEl="";
+const ters=new Set(); // ters çevrilen okeyler, yalnızca bu ekranda
+let donen=null,raf=Array(YUVA).fill(null),sec=null,suruk=null,bekleyen=null,sonOlay=0,rafEl="";
 function tasEl(id,etiket="button"){
   const t=el(etiket,"tas"),v=deg(id),ok=okeyMi(id);if(etiket==="button")t.type="button";t.classList.add("r"+v.r);if(ok)t.classList.add("okey");
   t.append(sahte(id)?"★":String(v.s),el("i","",sahte(id)?`${v.s}${SEKIL[v.r]}`:SEKIL[v.r]));t.setAttribute("aria-label",sahte(id)?`Sahte okey, ${RENK[v.r]} ${v.s}`:`${RENK[v.r]} ${v.s}${ok?", okey":""}`);if(etiket!=="button")t.setAttribute("role","img");return t}
-function uyar(y){const u=$("uyari");u.textContent=y;u.hidden=false;clearTimeout(u._z);u._z=setTimeout(()=>u.hidden=true,2600)}
+function uyar(y,kotu){const u=$("uyari");u.textContent=y;u.classList.toggle("kotu",!!kotu);u.hidden=false;clearTimeout(u._z);u._z=setTimeout(()=>u.hidden=true,2600)}
 /* ıstaka */
 function rafEsle(v){
-  const im=v.elNo+"-"+v.gosterge;if(im!==rafEl){rafEl=im;raf=Array(YUVA).fill(null);sec=null;dizSeri(v.el);return}
+  const im=v.elNo+"-"+v.gosterge;if(im!==rafEl){rafEl=im;raf=Array(YUVA).fill(null);sec=null;ters.clear();dizSeri(v.el);return}
   raf=raf.map(x=>v.el.includes(x)?x:null);v.el.filter(x=>!raf.includes(x)).forEach(x=>{let i=raf.lastIndexOf(null);
     for(let j=YUVA-1;j>=0;j--)if(raf[j]==null&&(j%KOL===0||raf[j-1]==null)&&(j%KOL===KOL-1||raf[j+1]==null)){i=j;break}raf[i]=x});
   if(sec!=null&&!raf.includes(sec))sec=null;
@@ -457,11 +461,11 @@ function birak(e){
     else dokun(s.i)}
   if(bekleyen){const v=bekleyen;bekleyen=null;goster(v)}else masaCiz(V);
 }
-function dokun(i){const x=raf[i];if(sec!=null&&sec!==x){tasi(raf.indexOf(sec),i);sec=null}else sec=sec===x?null:x}
+function dokun(i){const x=raf[i];if(sec==null&&x!=null&&okeyMi(x)){ters.delete(x)||ters.add(x);donen=x;return}if(sec!=null&&sec!==x){tasi(raf.indexOf(sec),i);sec=null}else sec=sec===x?null:x}
 $("istaka").addEventListener("pointerup",birak);$("istaka").addEventListener("pointercancel",birak);
 $("istaka").addEventListener("click",e=>{if(e.detail===0){const y=e.target.closest(".yuva");if(y){dokun(+y.dataset.y);masaCiz(V);$("istaka").children[y.dataset.y].firstChild?.focus()}}}); // klavye
 $("yer").onclick=e=>{const p=e.target.closest(".per");if(p&&sec!=null)isleDene(sec,+p.dataset.p)};
-$("deste").onclick=()=>gonder({t:"cek"});$("atYer").onclick=()=>at(sec);$("bAt").onclick=()=>at(sec);
+$("deste").onclick=()=>gonder({t:"cek"});$("atYer").onclick=$("bAt").onclick=()=>at(sec??(V.el.length===1?V.el[0]:null));
 $("bSeri").onclick=()=>{dizSeri();sec=null;masaCiz(V)};$("bCift").onclick=()=>{dizCift();sec=null;masaCiz(V)};
 const geriMi=a=>V.aldi!=null&&!(a.ok&&a.g.flat().includes(V.aldi)); // aldığı taş açılacak perlerde yoksa geri bırakabilsin
 $("bAc").onclick=()=>{const a=acilacak();if(geriMi(a))return gonder({t:"geri"});gonder({t:"ac",g:a.g,cift:a.cift})};
@@ -473,14 +477,15 @@ function goster(v){
   const masa=v.faz!=="lobi";$("masa").hidden=!masa;$("menu").hidden=masa;$("sonuc").hidden=!["elson","son"].includes(v.faz);
   if(!masa){rafEl="";return lobiCiz(v)}
   rafEsle(v);masaCiz(v);otoBak();if(!$("sonuc").hidden&&(once?.faz!==v.faz||once?.elNo!==v.elNo||!$("sonuc").firstElementChild.childElementCount))sonucCiz(v);
-  if(v.olay&&v.olay.no>sonOlay){if(once)uyar(v.olay.y);sonOlay=v.olay.no}
+  if(v.olay&&v.olay.no>sonOlay){if(once)uyar(v.olay.y,/101 ceza$/.test(v.olay.y));sonOlay=v.olay.no}
 }
+const cezaEl=(v,i)=>{const c=v.kisi[i].ceza,k=v.elNo+"-"+i,e=el("span","ceza"+(c>(cezaEl.o[k]||0)?" vur":""),i===v.ben?`+${c} ceza`:`+${c}`);e.title=`${c} ceza`;cezaEl.o[k]=c;return e};cezaEl.o={};
 function masaCiz(v){
   if(!v||v.faz==="lobi")return;const bs=benimSira(),ben=v.kisi[v.ben],cek=bs&&v.asama==="cek";
   $("barKod").replaceChildren("Kod ",el("b","",v.kod));$("elNo").textContent=`${v.elNo}/${v.elSay}. el, puanın ${ben.puan+ben.ceza}`;
   $("rakipler").replaceChildren(...[3,2,1].map(k=>{const i=(v.ben+k)%4,p=v.kisi[i],d=el("div","rakip"+(v.sira===i&&v.faz==="oyun"?" sirasi":"")),o=el("div"),al=k===3&&cek&&p.ust!=null&&!okeyMi(p.ust),a=el(al?"button":"div","atik"+(al?" alinir":""));
     o.append(el("b","",p.ad),el("small","",`${p.n} taş, ${p.puan+p.ceza} p`),el("small",p.acti?"acti":"",!p.var?"koptu":p.acti==="cift"?"çift açtı":p.acti?"açtı":"açmadı"));
-    if(p.ust!=null)a.append(tasEl(p.ust,"span"));if(al){a.type="button";a.setAttribute("aria-label",`${p.ad} oyuncusunun attığı taşı al`);a.onclick=()=>gonder({t:"al"})}d.append(yuz(p.tur),o,a);return d}));
+    if(p.ust!=null)a.append(tasEl(p.ust,"span"));if(al){a.type="button";a.setAttribute("aria-label",`${p.ad} oyuncusunun attığı taşı al`);a.onclick=()=>gonder({t:"al"})}d.append(yuz(p.tur),o,a);if(p.ceza)d.append(cezaEl(v,i));return d}));
   $("deste").textContent=v.deste;$("deste").disabled=!cek;$("deste").classList.toggle("cekilir",cek);$("deste").setAttribute("aria-label",`Ortadan taş çek, ${v.deste} taş kaldı`);
   $("gosterge").replaceChildren("Gösterge",tasEl(v.gosterge,"span"));
   const ok=el("span","tas okey r"+v.ok.r);ok.append(String(v.ok.s),el("i","",SEKIL[v.ok.r]));$("okeyTas").replaceChildren("Okey",ok);
@@ -488,11 +493,12 @@ function masaCiz(v){
   $("yer").replaceChildren(...(v.yer.length?v.yer.map((p,i)=>{const d=el("div","per"+(bs&&v.asama==="at"&&ben.acti&&sec!=null&&okeyAl(p,sec,v.el)?" okeyver":bs&&v.asama==="at"&&ben.acti&&sec!=null&&isle(p,sec)?" uyar":""));d.dataset.p=i;p.taslar.forEach(x=>d.append(tasEl(x,"span")));return d}):[el("p","bos","Açılan perler buraya gelecek.")]));
   $("ben").classList.toggle("sirasi",bs);const a=acilacak();
   $("durum").replaceChildren(!bs?`Sıra: ${v.kisi[v.sira].ad}`:cek?"Sıra sende: ortadan çek ya da soldakinin taşını al":v.aldi!=null?"Aldığın taşı kullan ya da geri bırak":"Sıra sende: taşını seç ve at");
+  if(ben.ceza)$("durum").append(" ",cezaEl(v,v.ben));
   $("toplam").textContent=ben.acti?"Açtın":a.cift?`${a.n} çift`:`${a.top}/101`;
-  const im=raf.map((x,i)=>x);$("istaka").replaceChildren(...im.map((x,i)=>{const y=el("div","yuva");y.dataset.y=i;if(x!=null){const t=tasEl(x);if(x===sec)t.classList.add("sec");if(v.yer.some(p=>okeyAl(p,x,v.el)))t.classList.add("okeyalir");else if(islekMi(x,v.yer))t.classList.add("islek");if(x===v.yeniTas&&masaCiz.yeni!==x)t.classList.add("yeni");y.append(t)}return y}));masaCiz.yeni=v.yeniTas;
+  const im=raf.map((x,i)=>x);$("istaka").replaceChildren(...im.map((x,i)=>{const y=el("div","yuva");y.dataset.y=i;if(x!=null){const t=tasEl(x);if(x===sec)t.classList.add("sec");if(okeyMi(x)&&ters.has(x)){t.classList.add("ters");t.setAttribute("aria-label","Okey, ters duruyor")}if(x===donen)t.classList.add("don");if(v.yer.some(p=>okeyAl(p,x,v.el)))t.classList.add("okeyalir");else if(islekMi(x,v.yer))t.classList.add("islek");if(x===v.yeniTas&&masaCiz.yeni!==x)t.classList.add("yeni");y.append(t)}return y}));masaCiz.yeni=v.yeniTas;donen=null;
   const geri=geriMi(a);$("bAc").textContent=geri?"Taşı geri bırak":ben.acti?"Yere indir":a.cift?`Çift aç (${a.n})`:`Aç (${a.top})`;$("bAc").disabled=!(bs&&v.asama==="at"&&(a.ok||geri));$("bAc").classList.toggle("ana",!$("bAc").disabled);
   $("bOto").textContent=oto?"Oto işle: açık":"Oto işle: kapalı";$("bOto").setAttribute("aria-pressed",oto);$("bOto").classList.toggle("secili",oto);
-  $("bAt").disabled=!(bs&&v.asama==="at"&&sec!=null);
+  $("bAt").disabled=!(bs&&v.asama==="at"&&(sec!=null||v.el.length===1));
 }
 function sonucCiz(v){
   const s=v.sonuc,k=$("sonuc").firstElementChild,son=v.faz==="son",enk=Math.min(...v.kisi.map(p=>p.puan)),kz=v.kisi.filter(p=>p.puan===enk);
@@ -504,7 +510,7 @@ function sonucCiz(v){
 }
 function vitrin(){const d=el("div","vitrin");d.setAttribute("aria-hidden","true");OK={r:3,s:1};[9,36,63,78,104].forEach(x=>d.append(tasEl(x,"span")));return d}
 function kurallar(){const d=el("details"),u=el("ul");d.append(el("summary","","Kurallar"),u);
-  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan sonraki hamlelerde çiftlerini de yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Yeşil parlayan taş işlektir. Oto işle açıkken, açtıktan sonra işlek taşların kendiliğinden işlenir. Per ya da çift olarak dizdiğin taşlara dokunmaz.","Elini açtıysan yerdeki okeyi alabilirsin. Seride ve çiftte okeyin yerini tuttuğu taş yeter. Aynı sayılı grupta dört rengin tamamlanması gerekir: 8-8-okey için eksik iki 8 de sende olmalı. Uygun taş turuncu parlar, seçip pere dokun.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır. Elden bitme, kimse açmamışken tek turda açıp bitirmektir.","Ortadaki taşlar biterse eldeki taşlar sayılır. Kimse açmadıysa puan yazılmaz. Dört oyuncu da çift açarsa el iptal olur.","Okey ya da işlek taş atmak 101 cezadır. Atılan okeyi sıradaki alamaz. Sonunda en az puanı olan kazanır.",`Her tur ${SURE} saniye. Süre biterse taş otomatik atılır.`].forEach(x=>u.append(el("li","",x)));return d}
+  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan sonraki hamlelerde çiftlerini de yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Yeşil parlayan taş işlektir. Oto işle açıkken, açtıktan sonra işlek taşların kendiliğinden işlenir. Per ya da çift olarak dizdiğin taşlara dokunmaz.","Elini açtıysan yerdeki okeyi alabilirsin. Seride ve çiftte okeyin yerini tuttuğu taş yeter. Aynı sayılı grupta dört rengin tamamlanması gerekir: 8-8-okey için eksik iki 8 de sende olmalı. Uygun taş turuncu parlar, seçip pere dokun.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır. Elden bitme, kimse açmamışken tek turda açıp bitirmektir.","Ortadaki taşlar biterse eldeki taşlar sayılır. Kimse açmadıysa puan yazılmaz. Dört oyuncu da çift açarsa el iptal olur.","Istakadaki okeye dokununca ters döner, tekrar dokununca açılır. Yerini değiştirmek, işlemek ya da atmak için sürükle.","Okey ya da işlek taş atmak 101 cezadır, atanın adında kırmızıyla yazar ve puanına eklenir. Atılan okeyi sıradaki alamaz. Sonunda en az puanı olan kazanır.",`Her tur ${SURE} saniye. Süre biterse taş otomatik atılır.`].forEach(x=>u.append(el("li","",x)));return d}
 function lobiCiz(v){
   const ic=[el("span","soluk","Oda kodu"),el("div","kod",v.kod)];if(v.evSahibi&&odaDurum)ic.push(el("p","soluk",odaDurum));
   const s=el("div","sira");s.append(dugme("Arkadaş çağır","",davet),dugme("Karakter değiştir","",()=>gonder({t:"tur"})));ic.push(s);
