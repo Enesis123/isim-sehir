@@ -155,7 +155,7 @@ function hud(v, o) {
       damga(a.yalan ? "Palavra!" : "Doğruymuş!", a.yalan ? "#c22a37" : "#1c7a73", `${ad(a.yanan)} çarkı çevirecek`, 2.6); ses(a.yalan ? "yalanci" : "oh"); const o = a.odul.map(x => x.tip === "dilim" ? `${ad(x.k)} iki kez üst üste bildi, bir kırmızısı silindi.` : `${ad(x.k)} hayaletlikten geri dönüyor!`); $("yazi").textContent = o.length ? o.join(" ") : a.bilen.length ? `Doğru bilen tanık: ${a.bilen.map(ad).join(", ")}` : "Tanıkların hiçbiri bilemedi." });
   }
   if (v.cark?.dilim != null && o?.cark?.dilim == null && v.faz === "cark") { const c = v.cark, ben_ = c.k === v.ben; sonra(5.5, () => { c.yandi ? damga("Yandı!", "#c22a37", ben_ ? "Kapak açılıyor" : `${ad(c.k)} düşüyor`, 2.3) : damga("Kurtuldu!", "#1c7a73", "Topun durduğu dilim artık kırmızı", 2.1); $("yazi").textContent = "" }) }
-  $("bKam").hidden = ["ac", "cark", "son"].includes(v.faz); if (yeniFaz && v.faz === "yeni") damga(`${buyuk(kart)} masası`, "#7c2f5b", null, 2.4);
+  $("bKam").hidden = ["yeni", "ac", "cark", "son"].includes(v.faz); if (yeniFaz && v.faz === "yeni") damga(`${buyuk(kart)} masası`, "#7c2f5b", null, 2.4);
   if (yeniFaz && v.faz === "tanik") ses("yalanci"); if (v.faz === "oyna" && v.sira === v.ben && (yeniFaz || o.sira !== v.sira)) { ses("sira"); navigator.vibrate?.(60) }
   const cb = $("cemberim"); cb.hidden = !ben.can; if (v.faz !== "ac") { cb.style.setProperty("--k", pasta(ben.kir)); cb.title = `Çarkında ${kacKir(ben)} kırmızı dilim var`; cb.setAttribute("aria-label", cb.title) }
   $("surat").hidden = son; if (son) sonCiz(v);
