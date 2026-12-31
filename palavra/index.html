@@ -29,11 +29,12 @@ input{width:100%;height:50px;padding:0 14px;border:2px solid #6b4675;border-radi
 details summary{font:20px/1.1 Palavra,sans-serif;min-height:46px;display:flex;align-items:center;cursor:pointer}details ul{margin:0;padding-left:20px}details li{margin-bottom:7px}
 /* üst şerit */
 #ust{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
-#ust button{min-height:44px;font-size:16px;padding:4px 12px;box-shadow:none;background:#2a1631d9}#masaK{flex:1;text-align:center;font:20px/1.1 Palavra,sans-serif;text-shadow:0 2px 5px #000}#masaK b{color:var(--hardal);font-weight:400}
+#ust button{min-height:44px;font-size:16px;padding:4px 12px;box-shadow:none;background:#2a1631d9}#masaK{margin-right:auto;min-width:0;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:12px;background:#2a1631e6}#masaK.bos{visibility:hidden}#masaK img{width:34px;height:49px;border-radius:4px;display:block}#masaK b{display:block;font:20px/1.1 Palavra,sans-serif;color:var(--hardal)}#masaK span{display:block;font-size:14px;line-height:1.25;font-weight:600;white-space:nowrap}
+.adet{flex:none;min-width:19px;height:25px;padding:0 3px;border-radius:4px;background:var(--krem);color:#7c2f5b;box-shadow:inset 0 0 0 2px #7c2f5b;font:14px/25px Palavra,sans-serif;text-align:center}
 #bSes svg{width:22px;height:22px;display:block}
 /* oyuncu etiketleri */
 .etk{position:fixed;left:0;top:0;pointer-events:none;will-change:transform}.etk>div{position:absolute;bottom:0;left:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:max-content;max-width:130px}
-.isim{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:99px;background:#1d0f25e6;font:15px/1.1 Palavra,sans-serif;max-width:130px}.isim span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.etk.sirasi .isim{background:var(--hardal);color:#2a1606}.etk.hay .isim{opacity:.75}.isim.yalin{padding-left:9px}
+.isim{display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:99px;background:#1d0f25e6;font:15px/1.1 Palavra,sans-serif;max-width:150px}.isim span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.etk.sirasi .isim{background:var(--hardal);color:#2a1606}.etk.hay .isim{opacity:.75}.isim.yalin{padding-left:9px}
 .cember{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #fff6e2;background:var(--k)}
 .balon{position:relative;padding:7px 12px;border-radius:14px;background:var(--krem);color:#2a1606;font:19px/1.1 Palavra,sans-serif;white-space:nowrap;animation:cik .28s cubic-bezier(.3,1.7,.5,1)}.balon:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--krem)}.balon.bagir{background:var(--kirmizi);color:#fff;font-size:22px}.balon.bagir:after{border-top-color:var(--kirmizi)}
 @keyframes cik{from{transform:scale(.3);opacity:0}}
@@ -53,9 +54,9 @@ details summary{font:20px/1.1 Palavra,sans-serif;min-height:46px;display:flex;al
 @media(min-width:900px),(orientation:landscape) and (max-height:520px){
   #menu{inset:0 auto 0 0;margin:0;width:var(--sol);max-width:none;max-height:none;border-radius:0;box-shadow:5px 0 0 var(--hardal);padding:max(24px,env(safe-area-inset-top)) 26px 24px max(26px,env(safe-area-inset-left))}
 }
-@media(min-width:900px){body{font-size:18px}#el{--kw:92px}#ust button{font-size:18px}#masaK{font-size:26px}.isim{font-size:19px}.etk>div,.isim{max-width:190px}.balon{font-size:24px}.balon.bagir{font-size:29px}#durum{max-width:760px}}
+@media(min-width:900px){body{font-size:18px}#el{--kw:92px}#ust button{font-size:18px}#masaK b{font-size:26px}#masaK img{width:44px;height:63px}#masaK span{font-size:17px}.isim{font-size:19px}.etk>div,.isim{max-width:190px}.balon{font-size:24px}.balon.bagir{font-size:29px}#durum{max-width:760px}}
 @media(orientation:landscape) and (max-height:520px){
-  #alt{grid-template:"du du du" auto "su el dg" auto/minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;padding-bottom:8px;align-items:center}#durum{grid-area:du;min-height:34px;font-size:15px}#el{grid-area:el;--kw:min(56px,8vw);margin:4px 0 6px}#dug{grid-area:dg;flex-direction:column;gap:7px;max-width:230px;min-height:0}#dug button{min-height:42px;font-size:19px}#surat{grid-area:su;flex-wrap:wrap;max-width:170px}#surat button{min-height:40px}#surat svg{width:28px;height:28px}#masaK{text-align:left;font-size:20px}#masaK span{display:none}#damga{font-size:44px}h1{font-size:44px}
+  #alt{grid-template:"du du du" auto "su el dg" auto/minmax(0,1fr) auto minmax(0,1fr);gap:4px 12px;padding-bottom:8px;align-items:center}#durum{grid-area:du;min-height:34px;font-size:15px}#el{grid-area:el;--kw:min(56px,8vw);margin:4px 0 6px}#dug{grid-area:dg;flex-direction:column;gap:7px;max-width:230px;min-height:0}#dug button{min-height:42px;font-size:19px}#surat{grid-area:su;flex-wrap:wrap;max-width:170px}#surat button{min-height:40px}#surat svg{width:28px;height:28px}#masaK img{width:28px;height:40px}#masaK b{font-size:17px}#masaK span{font-size:13px}#damga{font-size:44px}h1{font-size:44px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
@@ -65,15 +66,15 @@ details summary{font:20px/1.1 Palavra,sans-serif;min-height:46px;display:flex;al
 <div id="etk"></div>
 <div id="damga" role="status" hidden></div>
 <div id="masa" hidden>
-  <div id="ust"><button type="button" id="barKod" aria-label="Oda kodunu paylaş"></button><span id="masaK"></span><button type="button" id="bSes"></button><button type="button" id="barCik">Çıkış</button></div>
+  <div id="ust"><div id="masaK"><img id="kosKart" alt=""><div><b id="kosAd"></b><span id="kosSay"></span></div></div><button type="button" id="barKod" aria-label="Oda kodunu paylaş"></button><button type="button" id="bSes"></button><button type="button" id="barCik">Çıkış</button></div>
   <div id="alt"><div id="durum"><span id="sure"></span><span id="yazi" role="status"></span><i id="cemberim" class="cember" role="img"></i></div><div id="el"></div><div id="dug"></div><div id="surat"></div></div>
 </div>
 <div id="menu"></div>
 <div id="uyari" role="alert" hidden></div>
 <div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
 <script src="../peerjs.min.js"></script>
-<script src="sahne.min.js"></script>
-<script src="kural.js"></script>
-<script src="oyun.js"></script>
+<script src="sahne.min.js?2"></script>
+<script src="kural.js?2"></script>
+<script src="oyun.js?2"></script>
 </body>
 </html>

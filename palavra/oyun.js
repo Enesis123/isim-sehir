@@ -32,7 +32,7 @@ function gorunum(p) {
   const b = S.oy.indexOf(p), oy = S.faz !== "lobi", t = S.itiraz;
   return { faz: S.faz, kod: S.kod, evSahibi: p.kimlik === "ev", ben: b, kisa: S.kisa, kalan: S.bitis ? Math.max(0, S.bitis - Date.now()) : 0,
     kisi: S.oy.map(x => ({ ad: x.ad, tur: x.tur, bot: !!x.bot, var: !!x.bot || !!x.conn, can: x.can, donus: x.donus, donecek: x.donecek, n: x.el.length, kir: x.kir, seri: x.seri, kupa: x.kupa })),
-    ...(oy ? { turNo: S.turNo, masa: S.masa, sira: S.sira, sonNo: S.sonNo, kazanan: S.kazanan, el: p.el, son: S.son && { k: S.son.k, n: S.son.kart.length }, zorunlu: S.faz === "oyna" && S.sira === b && Kural.zorunlu(S, b), tanik: S.faz === "tanik" && Kural.tanikMi(S, b), itiraz: t && { k: t.k, h: t.h, benim: t.oy[b] ?? null }, acilan: S.acilan && { ...S.acilan, kart: S.acilan.kart.map(x => [Kural.tip(x), Kural.uyar(x, S.masa)]) }, cark: S.cark } : {}) };
+    ...(oy ? { turNo: S.turNo, masa: S.masa, sira: S.sira, sonNo: S.sonNo, yigin: S.yigin, kazanan: S.kazanan, el: p.el, son: S.son && { k: S.son.k, n: S.son.kart.length }, zorunlu: S.faz === "oyna" && S.sira === b && Kural.zorunlu(S, b), tanik: S.faz === "tanik" && Kural.tanikMi(S, b), itiraz: t && { k: t.k, h: t.h, benim: t.oy[b] ?? null }, acilan: S.acilan && { ...S.acilan, kart: S.acilan.kart.map(x => [Kural.tip(x), Kural.uyar(x, S.masa)]) }, cark: S.cark } : {}) };
 }
 function hepsine() { S.oy.forEach(p => yolla(p.conn, { t: "gor", v: gorunum(p) })); sakla() }
 function suratYay(k, e) { S.oy.forEach(p => yolla(p.conn, { t: "surat", k, e })) }
@@ -113,9 +113,9 @@ function etiketCiz(v) {
   v.kisi.forEach((p, i) => {
     const r = (i - v.ben + 4) % 4, e = etk[r], k = e.firstChild, lobi = v.faz === "lobi", ic = [];
     let b = null; if (v.faz === "oyna" && v.son?.k === i) b = `${v.son.n} ${Kural.ADLAR[v.masa]}`; else if (v.faz === "tanik") b = v.itiraz.k === i ? "Yalancı!" : v.itiraz.h === i ? `${v.son.n} ${Kural.ADLAR[v.masa]}` : null;
-    const im = JSON.stringify([p.ad, p.kir, p.can, p.donus, p.var, b, v.sonNo, v.turNo, lobi, v.faz === "ac"]); e.className = "etk" + (v.faz === "oyna" && v.sira === i ? " sirasi" : "") + (!lobi && !p.can ? " hay" : ""); if (e.im === im) return; e.im = im;
+    const im = JSON.stringify([p.ad, p.n, p.kir, p.can, p.donus, p.var, b, v.sonNo, v.turNo, lobi, v.faz === "ac", ["cark", "son"].includes(v.faz)]); e.className = "etk" + (v.faz === "oyna" && v.sira === i ? " sirasi" : "") + (!lobi && !p.can ? " hay" : ""); if (e.im === im) return; e.im = im;
     if (b) ic.push(el("div", "balon" + (b === "Yalancı!" ? " bagir" : ""), b));
-    const n = el("div", "isim" + (lobi || !p.can ? " yalin" : "")); if (!lobi && p.can) { const c = el("i", "cember"); c.style.setProperty("--k", pasta(v.faz === "ac" && e.kir ? e.kir : p.kir)); if (v.faz !== "ac") e.kir = p.kir; n.append(c) } n.append(el("span", "", p.ad + (lobi && i === v.ben ? " (sen)" : !p.var ? " (koptu)" : ""))); if (!lobi && !p.can && p.donus) return k.replaceChildren(); ic.push(n); k.replaceChildren(...ic); e.hidden = false; e.g = k.offsetWidth / 2; e.h = k.offsetHeight + (kisaEkran.matches ? 6 : 60);
+    const n = el("div", "isim" + (lobi || !p.can ? " yalin" : "")); if (!lobi && p.can) { const c = el("i", "cember"); c.style.setProperty("--k", pasta(v.faz === "ac" && e.kir ? e.kir : p.kir)); if (v.faz !== "ac") e.kir = p.kir; n.append(c) } n.append(el("span", "", p.ad + (lobi && i === v.ben ? " (sen)" : !p.var ? " (koptu)" : ""))); if (!lobi && p.can && !["cark", "son"].includes(v.faz)) { const a = el("i", "adet", p.n); a.style.fontStyle = "normal"; a.setAttribute("aria-label", `elinde ${p.n} kart`); n.append(a) } if (!lobi && !p.can && p.donus) return k.replaceChildren(); ic.push(n); k.replaceChildren(...ic); e.hidden = false; e.g = k.offsetWidth / 2; e.h = k.offsetHeight + (kisaEkran.matches ? 6 : 72);
   });
 }
 function goster(v) {
@@ -125,7 +125,7 @@ function goster(v) {
   hud(v, o); yerlesim();
 }
 /* Panelin kapladığı yeri sahneye bildir, kamera ona göre ortalar */
-function yerlesim() { const m = $("menu"), yan = matchMedia("(min-width:900px),(orientation:landscape) and (max-height:520px)").matches, sol = !m.hidden && yan ? Math.round(Math.min(460, innerWidth * .44)) : 0; document.documentElement.style.setProperty("--sol", sol + "px"); const alt = $("alt").offsetHeight; if (alt) document.documentElement.style.setProperty("--alt", alt + "px"); Sahne.altBosluk(!m.hidden ? (yan ? 0 : m.offsetHeight) : alt, sol, kisaEkran.matches ? 4 : 50) }
+function yerlesim() { const m = $("menu"), yan = matchMedia("(min-width:900px),(orientation:landscape) and (max-height:520px)").matches, sol = !m.hidden && yan ? Math.round(Math.min(460, innerWidth * .44)) : 0; document.documentElement.style.setProperty("--sol", sol + "px"); const alt = $("alt").offsetHeight; if (alt) document.documentElement.style.setProperty("--alt", alt + "px"); Sahne.altBosluk(!m.hidden ? (yan ? 0 : m.offsetHeight) : alt, sol, kisaEkran.matches ? 4 : innerWidth < 900 ? 64 : 76) }
 addEventListener("resize", () => requestAnimationFrame(yerlesim));
 function elCiz(v) {
   const bs = v.faz === "oyna" && v.sira === v.ben && !v.zorunlu;[...secili].forEach(x => { if (!v.el.includes(x)) secili.delete(x) });
@@ -141,7 +141,7 @@ function dugCiz(v) {
 }
 function hud(v, o) {
   const ben = v.kisi[v.ben], ad = i => v.kisi[i].ad, kart = Kural.ADLAR[v.masa], yeniFaz = !o || o.faz !== v.faz, son = v.faz === "son";
-  $("barKod").textContent = v.kod; $("masaK").replaceChildren(...(son ? [] : [el("span", "", "Masanın kartı "), el("b", "", buyuk(kart))]));
+  $("barKod").textContent = v.kod; $("masaK").classList.toggle("bos", son); $("kosKart").src = Sahne.kartUrl[v.masa]; $("kosAd").textContent = buyuk(kart); $("kosSay").textContent = v.faz === "cark" || !v.yigin ? "Masa boş" : `Masada ${v.yigin} kart`;
   $("alt").hidden = son; $("menu").hidden = !son; $("el").hidden = v.faz === "cark" || !ben.can; if (v.turNo !== o?.turNo) secili.clear(); elCiz(v); dugCiz(v);
   const hay = !ben.can && !son ? ben.donecek ? " Sonraki turda geri dönüyorsun!" : ben.donus ? "" : ` Üst üste 3 kez doğru bilirsen dönersin (${ben.seri}/3).` : "";
   let y = "";
@@ -173,7 +173,7 @@ function sonCiz(v) {
 }
 function kurallar() {
   const d = el("details"), u = el("ul"); d.append(el("summary", "", "Nasıl oynanır"), u);
-  ["Her tur masanın bir kartı olur: papaz, kız ya da as. Herkese 5 kart dağıtılır. Joker her karta uyar.", "Sıran gelince 1–3 kartı kapalı atarsın. Ne atarsan at, hepsinin masanın kartı olduğunu söylemiş olursun.", "Senden sonraki inanırsa o da kart atar, inanmazsa “Yalancı!” der ve kartlar açılır.", "Yalan çıkarsa atan, doğru çıkarsa itiraz eden çarkı çevirir.", "Çarkta 6 dilim var, biri kırmızı. Top kırmızıya düşerse kapak açılır ve düşersin. Kurtulursan topun durduğu dilim de kırmızı olur, yani her seferinde risk artar.", "Yalancı dendiğinde diğerleri tanık olur ve gizlice karar verir. Üst üste 2 kez bilenin bir kırmızı dilimi silinir.", "Düşen hayalet olarak tanıklığa devam eder. Üst üste 3 kez bilirse 3 kırmızı dilimle bir kereliğine döner.", "Alttaki suratlarla karakterine yüz yaptırabilirsin. Numaradan terlemek serbest.", "Kartı biten o tur kart atmaz. Kartı kalan son kişi yalancı demek zorundadır.", "Son kalan kazanır."].forEach(x => u.append(el("li", "", x))); d.ontoggle = yerlesim; return d;
+  ["Her tur masanın bir kartı olur: papaz, kız ya da as. Sol üst köşede bu kart ve masada kaç kart olduğu yazar.", "Herkese 5 kart dağıtılır. Destede 6 papaz, 6 kız, 6 as ve 2 joker var. Joker her karta uyar.", "Sıran gelince 1–3 kartı kapalı atarsın. Ne atarsan at, hepsinin masanın kartı olduğunu söylemiş olursun.", "Senden sonraki inanırsa o da kart atar, inanmazsa “Yalancı!” der ve kartlar açılır.", "Yalan çıkarsa atan, doğru çıkarsa itiraz eden çarkı çevirir.", "Çarkta 6 dilim var, biri kırmızı. Top kırmızıya düşerse kapak açılır ve düşersin. Kurtulursan topun durduğu dilim de kırmızı olur, yani her seferinde risk artar.", "Yalancı dendiğinde diğerleri tanık olur ve gizlice karar verir. Üst üste 2 kez bilenin bir kırmızı dilimi silinir.", "Düşen hayalet olarak tanıklığa devam eder. Üst üste 3 kez bilirse 3 kırmızı dilimle bir kereliğine döner.", "Alttaki suratlarla karakterine yüz yaptırabilirsin. Numaradan terlemek serbest.", "Kartı biten o tur kart atmaz. Kartı kalan son kişi yalancı demek zorundadır.", "Son kalan kazanır."].forEach(x => u.append(el("li", "", x))); d.ontoggle = yerlesim; return d;
 }
 function lobiCiz(v) {
   const m = $("menu"), ac = m.querySelector("details")?.open, y = m.scrollTop, ks = el("div", "kodsat"), kd = el("div"); kd.append(el("div", "soluk", "Oda kodu"), el("div", "kod", v.kod)); ks.append(kd, dugme("Arkadaş çağır", "pet", davet)); const ic = [ks]; if (v.evSahibi && odaDurum) ic.push(el("p", "soluk", odaDurum));
@@ -197,6 +197,6 @@ async function davet() {
 }
 let acildi = false; try { Sahne.kur($("c"), ses, etiketYeri); acildi = true } catch (e) { console.warn(e); $("menu").replaceChildren(el("h1", "", "Palavra"), el("p", "", "Bu cihazda 3D görüntü açılamadı. Tarayıcıyı güncelleyip ya da başka bir tarayıcıyla tekrar dene.")) }
 if (acildi) {
-  document.fonts?.load("40px Palavra", "PapazşığİKQA").then(() => { Sahne.fontGeldi(); if (V && V.faz !== "lobi") elCiz(V) }).catch(() => { });
+  document.fonts?.load("40px Palavra", "PapazşığİKQA").then(() => { Sahne.fontGeldi(); if (V && V.faz !== "lobi") { elCiz(V); $("kosKart").src = Sahne.kartUrl[V.masa] } }).catch(() => { });
   const eski = new URLSearchParams(location.search).has("oda") ? null : depo.al("palavraOda"); giris(); if (eski?.kod) { S = eski; S.oy.forEach(p => p.conn = null); if (S.bitis) S.bitis = Math.max(S.bitis, Date.now() + 1500); odaBaslat() }
 }
