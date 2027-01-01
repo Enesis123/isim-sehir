@@ -67,7 +67,7 @@ tr.takim td{background:var(--koyu);font-weight:800}tr.takim.ilk td{background:#f
 .tas i{font-style:normal;font-size:calc(var(--t)*.34);line-height:1;margin-top:1px}
 .r0{color:#cf2525}.r1{color:#1d1d22}.r2{color:#1a5fc4}.r3{color:#b06c00}
 .tas.okey{background:#ffe08a;box-shadow:inset 0 -2px 0 #d9a520,0 0 0 1.500px #d9a520}.tas.islek{background:#c9f5d6;box-shadow:inset 0 -2px 0 #58b877,0 0 0 2px #35c46a}.tas.okeyalir{background:#ffe08a;box-shadow:0 0 0 3px #ff8a1f;animation:nabiz .7s infinite alternate}@keyframes nabiz{to{box-shadow:0 0 0 5px #ff8a1f99}}
-.per.okeyver{box-shadow:0 0 0 3px #ff8a1f;cursor:pointer}.per.hbas,.masali .per.hbas{box-shadow:-7px 0 0 #fff,0 0 0 2.500px var(--altin)}.per.hson,.masali .per.hson{box-shadow:7px 0 0 #fff,0 0 0 2.500px var(--altin)}
+#atYer.hazir,.masali #atYer.hazir{box-shadow:0 0 0 2px var(--altin)}#saha.hazir{outline:2px dashed var(--altin);outline-offset:-1px;border-radius:12px}.per.okeyver{box-shadow:0 0 0 3px #ff8a1f;cursor:pointer}.per.hbas,.masali .per.hbas{box-shadow:-7px 0 0 #fff,0 0 0 2.500px var(--altin)}.per.hson,.masali .per.hson{box-shadow:7px 0 0 #fff,0 0 0 2.500px var(--altin)}
 .tas.sec{transform:translateY(-7px);box-shadow:0 0 0 3px #fff,0 6px 8px #0007;z-index:2}.tas.yeni{animation:gel .5s}@keyframes gel{from{transform:translateY(-30px);opacity:0}}
 .tas.ters{color:transparent;background:#f3e6c8;box-shadow:inset 0 -2px 0 #d8c9a5,inset 0 0 0 calc(var(--t)*.12) #fffaf0,0 1px 2px #0006}.tas.don{animation:don .28s}@keyframes don{from{transform:rotateY(90deg)}}
 .ceza{flex:none;padding:1px 7px;border-radius:99px;background:var(--kirmizi);color:#fff;font-size:12px;line-height:1.4;font-weight:800;white-space:nowrap}.rakip .ceza{position:absolute;left:3px;bottom:-6px;z-index:1;padding:0 5px}.ceza.vur{animation:vur .6s}@keyframes vur{from{transform:scale(2.4);opacity:0}}
@@ -517,9 +517,26 @@ const alirMi=(y,id)=>okeyAl(y,id,V.el)||isle(y,id);
 function hedefPer(e,s){
   const h=document.elementFromPoint(e.clientX,e.clientY);if(h?.closest("#istaka,#atYer,.cekmece"))return null;
   const nx=e.clientX,ny=e.clientY-(s.h||0)*.3,uz=q=>Math.hypot(Math.max(q.left-nx,0,nx-q.right),Math.max(q.top-ny,0,ny-q.bottom));
-  let p=h?.closest(".per"),en=46;if(!p)document.querySelectorAll("#yer .per,#ciftler .per").forEach(x=>{const u=uz(x.getBoundingClientRect());if(u<en&&alirMi(V.yer[+x.dataset.p],s.id)){en=u;p=x}});if(!p)return null;
+  let p=h?.closest(".per"),en=46;if(!p&&(okeyMi(s.id)||!inenGrup(s.id)))document.querySelectorAll("#yer .per,#ciftler .per").forEach(x=>{const u=uz(x.getBoundingClientRect());if(u<en&&alirMi(V.yer[+x.dataset.p],s.id)){en=u;p=x}});if(!p)return null;
   let n=0,eu=1e9;[...p.children].forEach((t,i)=>{const q=t.getBoundingClientRect(),u=Math.hypot(q.left+q.width/2-nx,q.top+q.height/2-ny);if(u<eu){eu=u;n=i+(nx<q.left+q.width/2?0:1)}});
   return{p,y:+p.dataset.p,bas:n<p.children.length/2};
+}
+/* Taşın ıstakada içinde durduğu, yere inebilecek per ya da çift */
+const inenGrup=id=>acilacak().g.find(g=>g.includes(id));
+/* Atma köşesinin az dışına bırakılan taş da atılmış sayılır */
+const atYakin=e=>{const q=$("atYer").getBoundingClientRect();return Math.hypot(Math.max(q.left-e.clientX,0,e.clientX-q.right),Math.max(q.top-e.clientY,0,e.clientY-q.bottom))<26};
+/* Taşı boş çuhaya bırakma: açmadıysa elini açar, açtıysa o taşın perini indirir ya da taşı uyan pere işler */
+function masayaBirak(id){
+  if(!benimSira())return uyar("Sıra sende değil.");if(V.asama==="cek")return uyar("Önce taş çek.");
+  const a=acilacak(),g=inenGrup(id),b=V.baraj;
+  if(!V.kisi[V.ben].acti){
+    if(!a.ok)return uyar(a.cift?`Çift açmak için ${b.cift} çift lazım, sende ${a.n} var.`:`Açmak için ${b.seri} lazım, sende ${a.top} var.`);
+    if(geriMi(a))return uyar("Yandan aldığın taş açacağın perlerin içinde olmalı.");
+    return g?gonder({t:"ac",g:a.g,cift:a.cift}):uyar("Açmak için perinden bir taşı masaya bırak.");
+  }
+  if(g)return gonder({t:"ac",g:[g],cift:a.cift});
+  const y=V.yer.findIndex(y=>alirMi(y,id));if(y>=0)return isleDene(id,y);
+  uyar(gruplar().some(x=>x.includes(id)&&ciftMi(x))&&!ciftVar(V.kisi)?"Kimse çift açmadı, çift indiremezsin.":"Bu taş yerdeki perlere uymuyor.");
 }
 const isler=()=>benimSira()&&V.asama==="at"&&V.kisi[V.ben].acti;
 function parlat(e){
@@ -541,13 +558,14 @@ $("bOto").onclick=()=>{oto=!oto;otoSon="";try{localStorage.setItem("okeyOto",oto
 $("istaka").addEventListener("pointerdown",e=>{const y=e.target.closest(".yuva");if(!y||suruk)return;const i=+y.dataset.y;suruk={i,id:raf[i],x:e.clientX,y:e.clientY,pid:e.pointerId,ek:null};$("istaka").setPointerCapture(e.pointerId)});
 $("istaka").addEventListener("pointermove",e=>{if(!suruk||suruk.pid!==e.pointerId||suruk.id==null)return;
   if(!suruk.ek){if(Math.hypot(e.clientX-suruk.x,e.clientY-suruk.y)<8)return;const t=$("istaka").children[suruk.i].firstChild;if(!t)return;const q=t.getBoundingClientRect();suruk.ek=t.cloneNode(true);suruk.ek.classList.add("suruk");suruk.w=q.width;suruk.h=q.height;suruk.ek.style.setProperty("--t",q.width+"px");document.body.append(suruk.ek);t.style.opacity=.25;
+    if(benimSira()&&V.asama==="at"){$("atYer").classList.add("hazir");if(acilacak().ok&&inenGrup(suruk.id))$("saha").classList.add("hazir")}
     if(isler()&&(okeyMi(suruk.id)||V.ayar.yardim))document.querySelectorAll("#yer .per,#ciftler .per").forEach(x=>{if(alirMi(V.yer[+x.dataset.p],suruk.id))x.classList.add("uyar")})}
   suruk.ek.style.left=e.clientX-suruk.w/2+"px";suruk.ek.style.top=e.clientY-suruk.h*.8+"px";parlat(e)});
 function birak(e){
-  if(!suruk||suruk.pid!==e.pointerId)return;const s=suruk;suruk=null;s.ek?.remove();
+  if(!suruk||suruk.pid!==e.pointerId)return;const s=suruk;suruk=null;s.ek?.remove();$("atYer").classList.remove("hazir");$("saha").classList.remove("hazir");
   if(e.type!=="pointercancel"){
     if(s.ek){const h=document.elementFromPoint(e.clientX,e.clientY),y=h?.closest(".yuva"),a=h?.closest("#atYer"),p=hedefPer(e,s);
-      if(y){tasi(s.i,+y.dataset.y);sec=null}else if(a)at(s.id);else if(p)isleDene(s.id,p.y,p.bas)}
+      if(y){tasi(s.i,+y.dataset.y);sec=null}else if(a||!h?.closest(".per")&&atYakin(e))at(s.id);else if(p)isleDene(s.id,p.y,p.bas);else if(h?.closest("#tahta"))masayaBirak(s.id)}
     else dokun(s.i)}
   if(bekleyen){const v=bekleyen;bekleyen=null;goster(v)}else masaCiz(V);
 }
@@ -670,7 +688,7 @@ function istatCiz(){
 }
 function vitrin(){const d=el("div","vitrin");d.setAttribute("aria-hidden","true");OK={r:3,s:1};[9,36,63,78,104].forEach(x=>d.append(tasEl(x,"span")));return d}
 function kurallar(){const d=el("details"),u=el("ul");d.append(el("summary","","Kurallar"),u);
-  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan çiftlerini ancak masada çiftten açan biri varsa yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Yeşil parlayan taş işlektir. Oto işle açıkken, açtıktan sonra işlek taşların kendiliğinden işlenir. Per ya da çift olarak dizdiğin taşlara dokunmaz.","Elini açtıysan yerdeki okeyi alabilirsin. Seride ve çiftte okeyin yerini tuttuğu taş yeter. Aynı sayılı grupta dört rengin tamamlanması gerekir: 8-8-okey için eksik iki 8 de sende olmalı. Uygun taş turuncu parlar, seçip pere dokun.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini açtıysan okeyi yerdeki her pere işleyebilirsin: sürükle, serinin hangi ucuna yakın bırakırsan oraya girer. Dört rengi tamam grup, 1'den 13'e dolu seri ve çiftler taş almaz.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır. Elden bitme, kimse açmamışken tek turda açıp bitirmektir.","Ortadaki taşlar biterse eldeki taşlar sayılır. Kimse açmadıysa puan yazılmaz. Dört oyuncu da çift açarsa el iptal olur.","Istakadaki okeye dokununca ters döner, tekrar dokununca açılır. Yerini değiştirmek, işlemek ya da atmak için sürükle.","Okey ya da işlek taş atmak 101 cezadır, atanın adında kırmızıyla yazar ve puanına eklenir. Atılan okeyi sıradaki alamaz. Sonunda en az puanı olan kazanır.","Eşli: karşılıklı oturanlar eştir, puanlar takım olarak toplanır. Biri bitirince eşine el puanı yazılmaz, yediği taş atma cezaları kalır.","Katlamalı: sonradan açan, rakibin açtığından en az 1 fazlasıyla açar (115 açıldıysa 116). Çiftte de bir çift fazla gerekir. Eşinin açışı seni bağlamaz.","Cezalı: attığın taşla soldan alıp açan olursa taşın sayısının 10 katı, çift açarsa 20 katı ceza yersin. Yere koyduğun okeyi rakip alırsa 101 ceza yersin.","Yardımsız: işlek ve okey alan taşlar parlamaz, işlek atarken uyarı çıkmaz, oto işle kapalıdır.","Süre biterse taş otomatik atılır. Süresiz masada bağlantısı kopanın yerine 15 saniye sonra oynanır."].forEach(x=>u.append(el("li","",x)));return d}
+  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan çiftlerini ancak masada çiftten açan biri varsa yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Yeşil parlayan taş işlektir. Oto işle açıkken, açtıktan sonra işlek taşların kendiliğinden işlenir. Per ya da çift olarak dizdiğin taşlara dokunmaz.","Elini açtıysan yerdeki okeyi alabilirsin. Seride ve çiftte okeyin yerini tuttuğu taş yeter. Aynı sayılı grupta dört rengin tamamlanması gerekir: 8-8-okey için eksik iki 8 de sende olmalı. Uygun taş turuncu parlar, seçip pere dokun.","Sürükle bırak: perinden bir taşı masaya bırakınca elin açılır, açtıysan o per yere iner. Atacağın taşı sağdaki atma yerine bırak.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini açtıysan okeyi yerdeki her pere işleyebilirsin: sürükle, serinin hangi ucuna yakın bırakırsan oraya girer. Dört rengi tamam grup, 1'den 13'e dolu seri ve çiftler taş almaz.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır. Elden bitme, kimse açmamışken tek turda açıp bitirmektir.","Ortadaki taşlar biterse eldeki taşlar sayılır. Kimse açmadıysa puan yazılmaz. Dört oyuncu da çift açarsa el iptal olur.","Istakadaki okeye dokununca ters döner, tekrar dokununca açılır. Yerini değiştirmek, işlemek ya da atmak için sürükle.","Okey ya da işlek taş atmak 101 cezadır, atanın adında kırmızıyla yazar ve puanına eklenir. Atılan okeyi sıradaki alamaz. Sonunda en az puanı olan kazanır.","Eşli: karşılıklı oturanlar eştir, puanlar takım olarak toplanır. Biri bitirince eşine el puanı yazılmaz, yediği taş atma cezaları kalır.","Katlamalı: sonradan açan, rakibin açtığından en az 1 fazlasıyla açar (115 açıldıysa 116). Çiftte de bir çift fazla gerekir. Eşinin açışı seni bağlamaz.","Cezalı: attığın taşla soldan alıp açan olursa taşın sayısının 10 katı, çift açarsa 20 katı ceza yersin. Yere koyduğun okeyi rakip alırsa 101 ceza yersin.","Yardımsız: işlek ve okey alan taşlar parlamaz, işlek atarken uyarı çıkmaz, oto işle kapalıdır.","Süre biterse taş otomatik atılır. Süresiz masada bağlantısı kopanın yerine 15 saniye sonra oynanır."].forEach(x=>u.append(el("li","",x)));return d}
 const AYARLAR=[["esli","Eşli","Karşındaki eşin, puanlar ortak"],["katla","Katlamalı","Her açan öncekini geçmeli"],["ceza","Cezalı","Açtırana ve okey kaptırana ceza"],["yardim","Yardımlı","İşlek taşlar parlar, oto işle var"]];
 function lobiCiz(v){
   const ic=[el("span","soluk","Oda kodu"),el("div","kod",v.kod)];if(v.evSahibi&&odaDurum)ic.push(el("p","soluk",odaDurum));
