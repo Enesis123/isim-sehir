@@ -49,7 +49,9 @@ tr.takim td{background:var(--koyu);font-weight:800}tr.takim.ilk td{background:#f
 .etiketli{--t:32px;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--soluk)}
 #sure{margin-left:auto;min-width:44px;text-align:center;font-weight:800;font-size:20px;padding:3px 8px;border-radius:99px;background:var(--koyu);font-variant-numeric:tabular-nums}#sure.az{background:var(--kirmizi)}
 #saha{flex:1;min-height:60px;display:flex;gap:6px}
-#puan{flex:none;width:98px;overflow:auto;padding:6px 8px;border-radius:14px;background:var(--koyu);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
+#yan{flex:none;width:98px;display:flex;flex-direction:column;gap:6px;min-height:0}#yan.ciftli{width:108px}#yan.ciftli #puan{flex:0 1 auto;max-height:55%}
+#ciftler{flex:1 1 0;min-height:0;overflow:auto;padding:5px;border-radius:14px;background:var(--cuha);--t:21px;overscroll-behavior:contain}#ciftler h2{font-size:13px;line-height:1.25;margin:0 2px 4px;color:var(--altin)}#ciftler>div{display:flex;flex-wrap:wrap;gap:4px}#ciftler .per{padding:2px}
+#puan{flex:1;min-height:0;overflow:auto;padding:6px 8px;border-radius:14px;background:var(--koyu);font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
 #puan h2{font-size:13px;margin:0 0 2px;color:var(--altin)}#puan ol{margin:0;padding:0;list-style:none}#puan li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding:4px 0;border-top:1px solid #2d6d5a}
 #puan li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#puan li.sen>span{color:var(--altin);font-weight:700}#puan small{grid-column:1/-1;font-size:11px;color:var(--soluk)}#puan small b{color:#ff9d92}#puan small.ad{white-space:normal;overflow-wrap:anywhere}.rakip.es{background:#1f5b3a}.rakip small.estag{color:#8df0b4;font-weight:700}
 #yer{flex:1;min-width:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:7px;padding:8px;border-radius:14px;background:var(--cuha);--t:25px;overscroll-behavior:contain}
@@ -87,13 +89,13 @@ tr.takim td{background:var(--koyu);font-weight:800}tr.takim.ilk td{background:#f
 @media(min-width:900px){
   body{font-size:18px}body{--t:min(66px,7.4vh,calc((100vw - 90px)/15))}#istaka{--o:1.36;--f:.6}#masa{padding:14px 24px;gap:10px}#ust button,#elNo{font-size:17px}
   .rakip{padding:8px 14px;gap:12px}.rakip .yuz{width:46px;height:54px}.rakip b{font-size:18px}.rakip small{font-size:14px}.atik{--t:40px;min-width:40px;min-height:55px}
-  #deste{width:56px;height:70px;font-size:24px}#orta{min-height:72px;gap:22px}.etiketli{--t:42px;font-size:16px}#yer{--t:36px;gap:10px;padding:12px}#saha{gap:10px}#puan{width:210px;font-size:17px;padding:12px 14px}#puan h2{font-size:18px}#puan li{padding:8px 0}#puan small{font-size:14px}
+  #deste{width:56px;height:70px;font-size:24px}#orta{min-height:72px;gap:22px}.etiketli{--t:42px;font-size:16px}#yer{--t:36px;gap:10px;padding:12px}#saha,#yan{gap:10px}#yan,#yan.ciftli{width:auto;flex-direction:row-reverse}#puan,#yan.ciftli #puan{flex:none;width:210px;max-height:none}#ciftler{flex:none;width:176px;--t:31px;padding:12px}#ciftler h2{font-size:18px}#ciftler>div{gap:7px}#puan{font-size:17px;padding:12px 14px}#puan h2{font-size:18px}#puan li{padding:8px 0}#puan small{font-size:14px}
   #sure{font-size:28px;min-width:64px}#ben{font-size:18px}#dugmeler{max-width:760px;width:100%;margin:0 auto}#dugmeler button{font-size:18px}h1{font-size:64px}.vitrin{--t:74px}.tas:not(.sec):hover{filter:brightness(1.04)}
 }
 @media(orientation:landscape) and (max-height:520px){
   body{--t:min(calc((100vw - 40px)/15),11vh);font-size:15px}#istaka{--o:1.36;--f:.6;grid-area:ist;--g:8px;--p:6px;padding-bottom:11px}
   #masa{display:grid;grid-template:"ust orta" auto "rak rak" auto "yer yer" minmax(0,1fr) "ben dug" auto "ist ist" auto/minmax(0,1fr) minmax(0,1.150fr);gap:4px 8px;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
-  #ust{grid-area:ust}#rakipler{grid-area:rak}#orta{grid-area:orta;min-height:0}#saha{grid-area:yer;min-height:0}#yer{padding:5px;--t:23px}#puan{width:150px;padding:4px 8px;font-size:12px}#puan h2{display:none}#puan li{padding:2px 0}#puan li:first-child{border:0}#puan small{display:none}#ben{grid-area:ben}#dugmeler{grid-area:dug}
+  #ust{grid-area:ust}#rakipler{grid-area:rak}#orta{grid-area:orta;min-height:0}#saha{grid-area:yer;min-height:0}#yer{padding:5px;--t:23px}#yan,#yan.ciftli{width:auto;flex-direction:row-reverse}#puan,#yan.ciftli #puan{flex:none;width:140px;max-height:none;padding:4px 8px;font-size:12px}#ciftler{flex:none;width:156px;padding:4px}#ciftler h2{display:none}#puan h2{display:none}#puan li{padding:2px 0}#puan li:first-child{border:0}#puan small{display:none}#ben{grid-area:ben}#dugmeler{grid-area:dug}
   #ust button,#dugmeler button{min-height:40px}#deste{width:34px;height:40px}.etiketli,.atik{--t:26px}.atik{min-width:26px;min-height:36px}.rakip{padding:2px 8px}.rakip>div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -105,7 +107,7 @@ tr.takim td{background:var(--koyu);font-weight:800}tr.takim.ilk td{background:#f
   <div id="ust"><button type="button" id="barKod" aria-label="Oda kodunu paylaş"></button><span id="elNo"></span><button type="button" id="barLaf" class="ikon" aria-label="Sohbet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg></button><button type="button" id="barSes" class="ikon" aria-label="Ses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 6v12l-4.500-3.500H4z"/><path class="dalga" d="M15.500 9a4.500 4.500 0 010 6M18 6.500a8 8 0 010 11"/><path class="carpi" d="M16 9.500l5 5m0-5l-5 5"/></svg></button><button type="button" id="barCik">Çıkış</button></div>
   <div id="rakipler"></div>
   <div id="orta"><button type="button" id="deste"></button><span class="etiketli" id="gosterge"></span><span class="etiketli" id="okeyTas"></span><button type="button" class="atik" id="atYer" aria-label="Taş atma yeri"></button><span id="sure"></span></div>
-  <div id="saha"><div id="yer"></div><aside id="puan" aria-label="Puan listesi"></aside></div>
+  <div id="saha"><div id="yer"></div><div id="yan"><aside id="puan" aria-label="Puan listesi"></aside><section id="ciftler" aria-label="Açılan çiftler" hidden></section></div></div>
   <div id="ben"><span id="durum"></span><span id="toplam"></span></div>
   <div id="istaka"></div>
   <div id="dugmeler"><button type="button" id="bSeri">Seri diz</button><button type="button" id="bCift">Çift diz</button><button type="button" id="bOto"></button><button type="button" id="bAc"></button><button type="button" id="bAt" class="ana">Taşı at</button></div>
@@ -494,7 +496,7 @@ function birak(e){
 function dokun(i){const x=raf[i];if(sec==null&&x!=null&&okeyMi(x)){ters.delete(x)||ters.add(x);donen=x;return}if(sec!=null&&sec!==x){tasi(raf.indexOf(sec),i);sec=null}else sec=sec===x?null:x}
 $("istaka").addEventListener("pointerup",birak);$("istaka").addEventListener("pointercancel",birak);
 $("istaka").addEventListener("click",e=>{if(e.detail===0){const y=e.target.closest(".yuva");if(y){dokun(+y.dataset.y);masaCiz(V);$("istaka").children[y.dataset.y].firstChild?.focus()}}}); // klavye
-$("yer").onclick=e=>{const p=e.target.closest(".per");if(p&&sec!=null)isleDene(sec,+p.dataset.p)};
+$("yer").onclick=$("ciftler").onclick=e=>{const p=e.target.closest(".per");if(p&&sec!=null)isleDene(sec,+p.dataset.p)};
 $("deste").onclick=()=>gonder({t:"cek"});$("atYer").onclick=$("bAt").onclick=()=>at(sec??(V.el.length===1?V.el[0]:null));
 $("bSeri").onclick=()=>{dizSeri();sec=null;masaCiz(V)};$("bCift").onclick=()=>{dizCift();sec=null;masaCiz(V)};
 const geriMi=a=>V.aldi!=null&&!(a.ok&&a.g.flat().includes(V.aldi)); // aldığı taş açılacak perlerde yoksa geri bırakabilsin
@@ -532,7 +534,9 @@ function masaCiz(v){
   $("gosterge").replaceChildren("Gösterge",tasEl(v.gosterge,"span"));
   const ok=el("span","tas okey r"+v.ok.r);ok.append(String(v.ok.s),el("i","",SEKIL[v.ok.r]));$("okeyTas").replaceChildren("Okey",ok);
   $("atYer").replaceChildren(ben.ust!=null?tasEl(ben.ust,"span"):el("small","","at"));
-  $("yer").replaceChildren(...(v.yer.length?v.yer.map((p,i)=>{const d=el("div","per"+(yrd&&bs&&v.asama==="at"&&ben.acti&&sec!=null&&okeyAl(p,sec,v.el)?" okeyver":yrd&&bs&&v.asama==="at"&&ben.acti&&sec!=null&&isle(p,sec)?" uyar":""));d.dataset.p=i;p.taslar.forEach(x=>d.append(tasEl(x,"span")));return d}):[el("p","bos","Açılan perler buraya gelecek.")]));
+  const perEl=([p,i])=>{const d=el("div","per"+(yrd&&bs&&v.asama==="at"&&ben.acti&&sec!=null&&okeyAl(p,sec,v.el)?" okeyver":yrd&&bs&&v.asama==="at"&&ben.acti&&sec!=null&&isle(p,sec)?" uyar":""));d.dataset.p=i;p.taslar.forEach(x=>d.append(tasEl(x,"span")));return d},hep=v.yer.map((p,i)=>[p,i]),seri=hep.filter(x=>x[0].tip!=="cift"),cf=hep.filter(x=>x[0].tip==="cift");
+  $("yer").replaceChildren(...(seri.length?seri.map(perEl):[el("p","bos","Açılan perler buraya gelecek.")]));
+  $("yan").classList.toggle("ciftli",!!cf.length);$("ciftler").hidden=!cf.length;if(cf.length){const k=el("div");k.append(...cf.map(perEl));$("ciftler").replaceChildren(el("h2","",`Çiftler (${cf.length})`),k)}
   puanCiz(v);$("ben").classList.toggle("sirasi",bs);const a=acilacak();
   $("durum").replaceChildren(!bs?`Sıra: ${v.kisi[v.sira].ad}`:cek?"Sıra sende: ortadan çek ya da soldakinin taşını al":v.aldi!=null?"Aldığın taşı kullan ya da geri bırak":"Sıra sende: taşını seç ve at");
   if(ben.ceza)$("durum").append(" ",cezaEl(v,v.ben));
