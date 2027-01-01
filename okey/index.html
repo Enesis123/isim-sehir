@@ -295,6 +295,8 @@ function sureKur(){const p=S.oy[S.sira];const n=p.bot?1500:!bagliMi(p)?6000:S.ay
 const onceki=i=>S.oy[(i+3)%4];
 const olay=y=>S.olay={y,no:(S.olayNo=(S.olayNo||0)+1)};
 const cikar=(p,ids)=>p.el=p.el.filter(x=>!ids.includes(x));
+/* Seriyle açan, ancak masada çiftten açan biri varsa çift indirebilir */
+const ciftVar=oy=>oy.some(p=>p.acti==="cift");
 /* Her hamle: başarılıysa null, değilse hata metni döner */
 const HAMLE={
   cek(p){if(S.asama!=="cek")return"Zaten taş çektin.";const t=S.deste.pop();p.el.push(t);p.yeniTas=t;S.asama="at"},
@@ -306,7 +308,7 @@ const HAMLE={
     if(p.el.length-h.length<1)return"Atmak için elinde en az bir taş kalmalı.";if(S.aldi!=null&&!h.includes(S.aldi))return"Yandan aldığın taşı açarken kullanmalısın.";
     const cift=p.acti?p.acti==="cift":!!m.cift,bar=baraj(i,cift?"cift":"seri"),yan=S.aldi;let y,deger=g.length;
     if(cift){if(!g.every(ciftMi))return"Çiftlerden biri geçersiz.";if(!p.acti&&g.length<bar)return`Çift açmak için en az ${bar} çift lazım.`;y=g.map(ciftPer)}
-    else{y=g.map(t=>p.acti&&ciftMi(t)?ciftPer(t):perCoz(t)); // açan, çift de indirebilir
+    else{if(p.acti&&g.some(ciftMi)&&!ciftVar(S.oy))return"Kimse çift açmadı, çift indiremezsin.";y=g.map(t=>p.acti&&ciftMi(t)?ciftPer(t):perCoz(t));
       if(y.some(x=>!x))return"Perlerden biri geçersiz.";const t=y.reduce((a,x)=>a+x.puan,0);deger=t;if(!p.acti&&t<bar)return`Açmak için ${bar} lazım, sende ${t} var.`}
     if(!p.acti){p.acti=cift?"cift":"seri";p.acilis=deger;p.acmaTur=S.tur;let y=`${p.ad} ${cift?`${deger} çiftle`:`${deger} ile`} açtı`;
       if(S.ayar.ceza&&yan!=null){const o=onceki(i),c=deg(yan).s*(cift?20:10);o.ceza+=c;y+=`. Taşı veren ${o.ad} ${c} ceza`}olay(y)}
@@ -370,7 +372,7 @@ function botOyna(p){
   if(!p.acti){const {g,top}=perleriAc(p);if(top>=bs)HAMLE.ac(p,i,{g});else{const c=ciftler(p.el);if(c.length>=baraj(i,"cift"))HAMLE.ac(p,i,{g:c.slice(0,Math.floor((p.el.length-1)/2)),cift:true})}}
   if(p.acti){
     for(const x of [...p.el]){const y=p.el.includes(x)?S.yer.findIndex(y=>okeyAl(y,x,p.el)):-1;if(y>=0)HAMLE.okeyal(p,i,{id:x,y})}
-    if(p.acti==="seri"){const{g}=perleriAc(p);if(g.length)HAMLE.ac(p,i,{g})}{const c=ciftler(p.el).slice(0,Math.floor((p.el.length-1)/2));if(c.length)HAMLE.ac(p,i,{g:c})}
+    if(p.acti==="seri"){const{g}=perleriAc(p);if(g.length)HAMLE.ac(p,i,{g})}if(ciftVar(S.oy)){const c=ciftler(p.el).slice(0,Math.floor((p.el.length-1)/2));if(c.length)HAMLE.ac(p,i,{g:c})}
     let d=true;while(d&&p.el.length>1){d=false;for(const x of [...p.el].sort((a,b)=>okeyMi(a)-okeyMi(b))){const y=S.yer.findIndex(y=>isle(y,x));if(y>=0&&!HAMLE.isle(p,i,{id:x,y})){d=true;break}}}
   }
   if(S.faz!=="oyun")return;
@@ -493,12 +495,12 @@ function yerlestir(gruplar,tek){
   raf=s.flatMap(r=>[...r,...Array(KOL-r.length).fill(null)]);kalan.forEach(x=>raf[raf.indexOf(null)]=x);
 }
 const sirala=t=>t.sort((a,b)=>okeyMi(b)-okeyMi(a)||deg(a).r-deg(b).r||deg(a).s-deg(b).s);
-function dizSeri(h=V.el){const p=enIyi(h).perler.map(g=>perCoz(g).taslar),k=p.flat(),c=V.kisi[V.ben].acti?ciftler(h.filter(x=>!k.includes(x))):[],kc=c.flat();yerlestir([...p.sort((a,b)=>b.length-a.length),...c],sirala(h.filter(x=>!k.includes(x)&&!kc.includes(x))))}
+function dizSeri(h=V.el){const p=enIyi(h).perler.map(g=>perCoz(g).taslar),k=p.flat(),c=V.kisi[V.ben].acti&&ciftVar(V.kisi)?ciftler(h.filter(x=>!k.includes(x))):[],kc=c.flat();yerlestir([...p.sort((a,b)=>b.length-a.length),...c],sirala(h.filter(x=>!k.includes(x)&&!kc.includes(x))))}
 function dizCift(h=V.el){const p=ciftler(h),k=p.flat();yerlestir(p,sirala(h.filter(x=>!k.includes(x))))}
 function gruplar(){const g=[];for(let r=0;r<SATIR;r++){let b=[];for(let c=0;c<=KOL;c++){const x=c<KOL?raf[r*KOL+c]:null;if(x!=null)b.push(x);else{if(b.length)g.push(b);b=[]}}}return g}
 function acilacak(){const g=gruplar(),per=g.map(x=>[x,perCoz(x)]).filter(x=>x[1]),cift=g.filter(ciftMi),top=per.reduce((a,x)=>a+x[1].puan,0),a=V.kisi[V.ben].acti,bar=V.baraj;
   if(a==="cift"||(!a&&cift.length>=5&&top<bar.seri))return{cift:true,g:cift,n:cift.length,ok:a?cift.length>0:cift.length>=bar.cift,top};
-  const inen=[...per.map(x=>x[0]),...(a?cift:[])];return{cift:false,g:inen,top,ok:a?inen.length>0:top>=bar.seri}}
+  const inen=[...per.map(x=>x[0]),...(a&&ciftVar(V.kisi)?cift:[])];return{cift:false,g:inen,top,ok:a?inen.length>0:top>=bar.seri}}
 function tasi(a,b){
   if(a===b)return;const x=raf[a];raf[a]=null;if(raf[b]==null){raf[b]=x;return}
   const r=Math.floor(b/KOL)*KOL;let e=-1;for(let i=b+1;i<r+KOL;i++)if(raf[i]==null){e=i;break}
@@ -513,7 +515,7 @@ function at(id){if(!benimSira())return uyar("Sıra sende değil.");if(V.asama===
 function isleDene(id,y){if(!benimSira())return uyar("Sıra sende değil.");gonder({t:okeyAl(V.yer[y],id,V.el)?"okeyal":"isle",id,y})}
 /* Otomatik işleme: perinde ya da çiftinde duran taşa, okeye ve okey alabilecek taşa dokunmaz */
 let oto=true,otoSon="";try{oto=localStorage.getItem("okeyOto")!=="0"}catch{}
-const otoIds=()=>{const dolu=new Set(gruplar().filter(g=>perCoz(g)||(ciftMi(g))).flat());return V.el.filter(x=>islekMi(x,V.yer)&&!dolu.has(x)&&!V.yer.some(y=>okeyAl(y,x,V.el)))};
+const otoIds=()=>{const dolu=new Set(gruplar().filter(g=>perCoz(g)||ciftMi(g)&&ciftVar(V.kisi)).flat());return V.el.filter(x=>islekMi(x,V.yer)&&!dolu.has(x)&&!V.yer.some(y=>okeyAl(y,x,V.el)))};
 function otoBak(){
   if(!oto||!V.ayar.yardim||!benimSira()||V.asama!=="at"||!V.kisi[V.ben].acti||V.el.length<2)return;
   if(V.aldi!=null&&!islekMi(V.aldi,V.yer))return;const ids=otoIds();if(!ids.length||(V.aldi!=null&&!ids.includes(V.aldi)))return;
@@ -652,7 +654,7 @@ function istatCiz(){
 }
 function vitrin(){const d=el("div","vitrin");d.setAttribute("aria-hidden","true");OK={r:3,s:1};[9,36,63,78,104].forEach(x=>d.append(tasEl(x,"span")));return d}
 function kurallar(){const d=el("details"),u=el("ul");d.append(el("summary","","Kurallar"),u);
-  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan sonraki hamlelerde çiftlerini de yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Yeşil parlayan taş işlektir. Oto işle açıkken, açtıktan sonra işlek taşların kendiliğinden işlenir. Per ya da çift olarak dizdiğin taşlara dokunmaz.","Elini açtıysan yerdeki okeyi alabilirsin. Seride ve çiftte okeyin yerini tuttuğu taş yeter. Aynı sayılı grupta dört rengin tamamlanması gerekir: 8-8-okey için eksik iki 8 de sende olmalı. Uygun taş turuncu parlar, seçip pere dokun.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır. Elden bitme, kimse açmamışken tek turda açıp bitirmektir.","Ortadaki taşlar biterse eldeki taşlar sayılır. Kimse açmadıysa puan yazılmaz. Dört oyuncu da çift açarsa el iptal olur.","Istakadaki okeye dokununca ters döner, tekrar dokununca açılır. Yerini değiştirmek, işlemek ya da atmak için sürükle.","Okey ya da işlek taş atmak 101 cezadır, atanın adında kırmızıyla yazar ve puanına eklenir. Atılan okeyi sıradaki alamaz. Sonunda en az puanı olan kazanır.","Eşli: karşılıklı oturanlar eştir, puanlar takım olarak toplanır. Biri bitirince eşine el puanı yazılmaz, yediği taş atma cezaları kalır.","Katlamalı: sonradan açan, rakibin açtığından en az 1 fazlasıyla açar (115 açıldıysa 116). Çiftte de bir çift fazla gerekir. Eşinin açışı seni bağlamaz.","Cezalı: attığın taşla soldan alıp açan olursa taşın sayısının 10 katı, çift açarsa 20 katı ceza yersin. Yere koyduğun okeyi rakip alırsa 101 ceza yersin.","Yardımsız: işlek ve okey alan taşlar parlamaz, işlek atarken uyarı çıkmaz, oto işle kapalıdır.","Süre biterse taş otomatik atılır. Süresiz masada bağlantısı kopanın yerine 15 saniye sonra oynanır."].forEach(x=>u.append(el("li","",x)));return d}
+  ["Herkese 21 taş dağıtılır, başlayan 22 alır ve taş atarak başlar.","Sıran gelince ortadan çek ya da solundakinin attığı taşı al. Yandan aldığın taşı o turda açarak ya da işleyerek kullanmalısın, yoksa geri bırak.","Açmak için perlerinin toplamı en az 101 olmalı ya da en az 5 çiftin olmalı.","Per: aynı renkten sıralı en az 3 taş ya da farklı renklerden aynı sayı. 13'ten sonra 1 gelmez.","Istakada perlerin arasında boşluk bırak, toplam kendiliğinden hesaplanır. Seri diz düğmesi bunu senin için yapar.","Seriyle açtıysan çiftlerini ancak masada çiftten açan biri varsa yere indirebilirsin. Çiftle açan yalnızca çift indirir ve yerdeki perlere taş işler.","Yeşil parlayan taş işlektir. Oto işle açıkken, açtıktan sonra işlek taşların kendiliğinden işlenir. Per ya da çift olarak dizdiğin taşlara dokunmaz.","Elini açtıysan yerdeki okeyi alabilirsin. Seride ve çiftte okeyin yerini tuttuğu taş yeter. Aynı sayılı grupta dört rengin tamamlanması gerekir: 8-8-okey için eksik iki 8 de sende olmalı. Uygun taş turuncu parlar, seçip pere dokun.","Açtıktan sonra yerdeki perlere taş işleyebilirsin: taşı seçip pere dokun ya da üstüne sürükle.","Elini bitiren −101 alır. Açmayan 202, açan elindeki taşların toplamı kadar yer. Çift açanınki iki katı sayılır, elde kalan okey 101'dir.","Okey atarak, çift açarak ya da elden bitirince puanlar ikiye katlanır. Elden bitme, kimse açmamışken tek turda açıp bitirmektir.","Ortadaki taşlar biterse eldeki taşlar sayılır. Kimse açmadıysa puan yazılmaz. Dört oyuncu da çift açarsa el iptal olur.","Istakadaki okeye dokununca ters döner, tekrar dokununca açılır. Yerini değiştirmek, işlemek ya da atmak için sürükle.","Okey ya da işlek taş atmak 101 cezadır, atanın adında kırmızıyla yazar ve puanına eklenir. Atılan okeyi sıradaki alamaz. Sonunda en az puanı olan kazanır.","Eşli: karşılıklı oturanlar eştir, puanlar takım olarak toplanır. Biri bitirince eşine el puanı yazılmaz, yediği taş atma cezaları kalır.","Katlamalı: sonradan açan, rakibin açtığından en az 1 fazlasıyla açar (115 açıldıysa 116). Çiftte de bir çift fazla gerekir. Eşinin açışı seni bağlamaz.","Cezalı: attığın taşla soldan alıp açan olursa taşın sayısının 10 katı, çift açarsa 20 katı ceza yersin. Yere koyduğun okeyi rakip alırsa 101 ceza yersin.","Yardımsız: işlek ve okey alan taşlar parlamaz, işlek atarken uyarı çıkmaz, oto işle kapalıdır.","Süre biterse taş otomatik atılır. Süresiz masada bağlantısı kopanın yerine 15 saniye sonra oynanır."].forEach(x=>u.append(el("li","",x)));return d}
 const AYARLAR=[["esli","Eşli","Karşındaki eşin, puanlar ortak"],["katla","Katlamalı","Her açan öncekini geçmeli"],["ceza","Cezalı","Açtırana ve okey kaptırana ceza"],["yardim","Yardımlı","İşlek taşlar parlar, oto işle var"]];
 function lobiCiz(v){
   const ic=[el("span","soluk","Oda kodu"),el("div","kod",v.kod)];if(v.evSahibi&&odaDurum)ic.push(el("p","soluk",odaDurum));
