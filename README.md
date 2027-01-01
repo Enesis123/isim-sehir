@@ -48,6 +48,6 @@ Oyna: https://enesis123.github.io/isim-sehir/yarisma/
 
 ## 101 Okey
 
-Dördüncü oyun (`okey/`): 4 kişilik 101 Okey. Boş yerlere bilgisayar oturur.
+Dördüncü oyun (`okey/`): 4 kişilik 101 Okey. Boş yerlere bilgisayar oturur. Eşli, katlamalı, cezalı ve yardımsız masa seçenekleri, sohbet, ses ve istatistik var.
 
 Oyna: https://enesis123.github.io/isim-sehir/okey/
