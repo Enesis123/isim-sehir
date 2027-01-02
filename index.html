@@ -121,6 +121,7 @@ main:before{left:24px}
   #izle,#son,#bekle,#admin,#yerel,#sira{max-width:680px;margin:0 auto}
 }
 @keyframes dus{to{transform:translateY(110vh) rotate(720deg)}}
+#iKisiler small{display:block;font-weight:400;font-size:15px;overflow-wrap:anywhere;white-space:normal}
 </style>
 </head>
 <body>
@@ -132,10 +133,12 @@ main:before{left:24px}
   <p>Harf gelir, süre başlar. Boş kutu bırakma.</p>
   <p class="hata" id="girisHata" role="alert" hidden></p>
   <div id="kurAlan">
+    <div id="masaSifre"></div>
     <button class="ana" id="odaKur">Oda kur, hakem ol</button>
     <p class="soluk" style="margin-top:8px">Harfi sen seçersin, cevapları sen onaylarsın. İstersen sen de oynarsın.</p>
     <button class="ikinci sari" data-admin>Admin paneli</button>
     <p class="ayrac"></p></div></div><div>
+  <div id="masalar"></div>
   <p class="ayrac">Bir odaya katıl</p>
   <form id="katilForm" class="isimler" autocomplete="off">
     <input id="kAd" maxlength="14" required aria-label="Adın" placeholder="Adın">
@@ -253,6 +256,7 @@ main:before{left:24px}
 <div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
 
 <script src="peerjs.min.js"></script>
+<script src="/masalar.js"></script>
 <script>
 const ASIL=["İsim","Şehir","Hayvan","Bitki","Eşya","Artist"]; // kelime listesi olan kategoriler
 // Her harf için sırasıyla: isim | şehir | hayvan | bitki | eşya | artist
@@ -433,7 +437,7 @@ function hataYaz(t){$("girisHata").textContent=t||"";$("girisHata").hidden=!t}
 /* --- Hakem --- */
 function odaAc(eski){
   if(!window.Peer)return hataYaz("Bağlantı kütüphanesi yüklenmedi. Sayfayı yenile.");
-  R={kod:eski?.kod||kodUret(),no:eski?.no||0,tur:eski?.tur||0,kul:eski?.kul||[],faz:"lobi",
+  R={kod:eski?.kod||kodUret(),no:eski?.no||0,tur:eski?.tur||0,kul:eski?.kul||[],faz:"lobi",hakemAd:$("kAd").value.trim().slice(0,14),
     oy:(eski?.oy||[]).map(p=>({...p,conn:null,son:0,cevap:BOS(),bitti:false}))};
   if(!eski)R.oy.push(benKisi());
   const b=R.oy.find(p=>p.kimlik==="hakem");if(b){b.conn=BEN;b.son=Infinity}
@@ -443,7 +447,7 @@ function odaSakla(){depo.yaz("isimSehirOda",R&&{kod:R.kod,no:R.no,tur:R.tur,kul:
 function hakemPeer(){
   const r=R,p=r.peer=new Peer(ONEK+r.kod,peerAyar());
   $("odaDurum").textContent="Oda açılıyor…";
-  p.on("open",()=>{if(R===r)$("odaDurum").textContent="Oda açık. Bu sayfa açık kaldığı sürece oyun sürer."});
+  p.on("open",()=>{if(R===r){kisiYenile();$("odaDurum").textContent="Oda açık. Bu sayfa açık kaldığı sürece oyun sürer."}});
   p.on("connection",c=>{c.on("data",m=>{if(R===r&&m)hakemMesaj(c,m)});
     c.on("close",()=>{if(R!==r)return;const q=r.oy.find(x=>x.conn===c);if(q){q.conn=null;kisiYenile();if(r.faz==="oyun"&&r.oy.some(x=>x.conn)&&r.oy.filter(x=>x.conn).every(x=>x.bitti))topla()}})});
   const onar=()=>setTimeout(()=>{if(R!==r||r.peer!==p)return;if(p.destroyed)hakemPeer();else if(p.disconnected)p.reconnect()},3000);
@@ -451,6 +455,10 @@ function hakemPeer(){
   p.on("error",e=>{if(e.type!=="peer-unavailable")onar()});
 }
 const herkese=m=>R.oy.forEach(p=>yolla(p.conn,m));
+// Yönetici izlerken: herkesin o an ne yazdığı, sonra açıklanan puanlar
+const izleMesaj=()=>({t:"izle",faz:R.faz,lobi:lobiMesaj().oy,son:R.faz==="lobi"?R.sonMesaj:null,...(R.faz==="lobi"?{}:{harf:R.harf,tur:R.tur,kat:R.kat,kalan:Math.max(0,R.bitis-Date.now()),
+  kisi:R.oy.map(p=>({ad:p.ad,var:!!p.conn,bitti:p.bitti,c:p.cevap}))})});
+const ilan=()=>window.Masalar?.oda({ad:R.oy.find(p=>p.kimlik==="hakem")?.ad||R.hakemAd||"Hakem",n:R.oy.length,cok:ENCOK,oyunda:R.faz!=="lobi"},izleMesaj,true);
 const lobiMesaj=()=>({t:"lobi",oy:R.oy.map(p=>({ad:p.ad,puan:p.puan,var:!!p.conn}))});
 const turMesaj=()=>({t:"tur",kat:R.kat,no:R.no,tur:R.tur,harf:R.harf,kalan:Math.max(0,R.bitis-Date.now())});
 function hakemMesaj(c,m){
@@ -485,7 +493,7 @@ function hakemMesaj(c,m){
   }
 }
 function kisiYenile(){
-  odaSakla();herkese(lobiMesaj());
+  odaSakla();herkese(lobiMesaj());ilan();
   const bagli=R.oy.filter(p=>p.conn).length;
   $("kisiBaslik").textContent=R.oy.length?`Oyuncular (${bagli} bağlı)`:"Oyuncu bekleniyor";
   $("kisiler").hidden=!R.oy.length;
@@ -509,7 +517,7 @@ function turAc(h){
   Object.assign(R,{kat:[...KAT],no:R.no+1,tur:R.tur+1,harf:h,faz:"oyun",bitis:Date.now()+ +sec("hsure")*1000,sonMesaj:null});
   R.oy.forEach(p=>{p.cevap=BOS();p.bitti=false});
   herkese(turMesaj());odaSakla();
-  $("iHarf").textContent=h;$("iTur").textContent=`${R.tur}. tur`;$("iDurum").textContent="Oyuncular yazıyor…";
+  $("durdur").hidden=false;$("iHarf").textContent=h;$("iTur").textContent=`${R.tur}. tur`;$("iDurum").textContent="Oyuncular yazıyor…";
   izleYenile();ekran("izle");
   clearInterval(sayac);clearInterval(hSayac);
   const b=R.oy.find(p=>p.conn===BEN);
@@ -518,7 +526,7 @@ function turAc(h){
   hSayac=setInterval(tik,200);tik();
 }
 function izleYenile(){
-  if(R.faz!=="oyun")return;
+  if(R.faz!=="oyun")return;ilan();
   $("iKisiler").replaceChildren(...R.oy.map((p,i)=>{const d=el("div","kisi");
     d.append(rozet(p.ad,i),el("b","",p.ad),el("span","soluk",!p.conn?"bağlantısı koptu":p.bitti?"bitirdi":`${p.cevap.filter(Boolean).length}/${R.kat.length} yazdı`));return d}));
 }
@@ -526,7 +534,7 @@ function topla(){
   if(R.faz!=="oyun")return;
   clearInterval(hSayac);R.faz="topla";herkese({t:"dur"});if(o.online)bitir();$("iDurum").textContent="Cevaplar toplanıyor…";
   const r=R;
-  setTimeout(()=>{if(R!==r)return;R.faz="karar";
+  setTimeout(()=>{if(R!==r)return;R.faz="karar";ilan();
     const kisi=[...R.oy];
     o={hakem:true,kat:R.kat,harf:R.harf,kisi,ad:kisi.map(p=>p.ad),puan:kisi.map(p=>p.puan),cevap:kisi.map(p=>p.cevap)};
     o.gecerli=gecerliBul(o.cevap,o.harf);
@@ -580,7 +588,19 @@ function oyuncuMesaj(m){
   else if(m.t==="dur"){if(o.online)bitir()}
   else if(m.t==="sonuc"){clearInterval(sayac);o={salt:true,kat:m.kat,harf:m.harf,ad:m.ad,puan:m.puan,cevap:m.cevap,gecerli:m.gecerli};sonucGoster()}
   else if(m.t==="son")sonGoster(m.ad,m.puan);
+  else if(m.t==="izle")izleGoster(m);
   else if(m.t==="atildi")ayril(m.neden);
+}
+/* --- Yönetici izlemesi --- */
+function izleGoster(m){
+  K.girdi=true;K.liste=m.lobi;clearInterval(sayac);
+  if(m.faz==="lobi"){const im=JSON.stringify(m.son);
+    if(m.son&&im!==K.sonIm){K.sonIm=im;return oyuncuMesaj(m.son)}
+    if(!m.son||$("sonuc").hidden&&$("son").hidden)bekleGoster("İzliyorsun","Hakem harfi seçince tur başlayacak.");return}
+  $("durdur").hidden=true;$("iHarf").textContent=m.harf;$("iTur").textContent=`${m.tur}. tur`;$("iDurum").textContent=m.faz==="oyun"?"Oyuncular yazıyor…":"Hakem cevapları puanlıyor…";
+  $("iKisiler").replaceChildren(...m.kisi.map((p,i)=>{const d=el("div","kisi"),y=el("b","",p.ad);y.append(el("small","",m.kat.map((k,n)=>p.c[n]&&`${k}: ${p.c[n]}`).filter(Boolean).join(", ")||"henüz yazmadı"));
+    d.append(rozet(p.ad,i),y,el("span","soluk",!p.var?"bağlantısı koptu":p.bitti?"bitirdi":`${p.c.filter(Boolean).length}/${m.kat.length}`));return d}));
+  if($("izle").hidden)ekran("izle");const b=Date.now()+m.kalan,tik=()=>{const k=Math.max(0,Math.ceil((b-Date.now())/1000));$("iSure").textContent=k;$("iSure").classList.toggle("az",k<=10)};tik();if(m.faz==="oyun")sayac=setInterval(tik,200);
 }
 let yazBekle;
 $("alanlar").addEventListener("input",()=>{if(!o.online)return;clearTimeout(yazBekle);yazBekle=setTimeout(()=>{if(o.online&&!$("oyun").hidden)cevapGonder(okuCevap(),false)},400)});
@@ -630,11 +650,13 @@ $("davet").onclick=async()=>{
   try{await navigator.clipboard.writeText(url);$("barKod").textContent="Link kopyalandı";$("davet").textContent="Link kopyalandı";setTimeout(()=>{$("davet").textContent="Davet linkini paylaş";const k=R?.kod||K?.kod;if(k)$("barKod").replaceChildren("Kod ",el("b","",k))},2000)}catch{prompt("Linki kopyala:",url)}
 };
 try{$("kAd").value=localStorage.getItem("isimSehirAd")||""}catch{}
-const davetKod=new URLSearchParams(location.search).get("oda");
+const davetKod=new URLSearchParams(location.search).get("oda"),izleGel=location.search.includes("izle=");
+if(window.Masalar){$("masaSifre").className="isimler";$("masaSifre").replaceChildren(Masalar.sifre());
+  $("masalar").replaceWith(Masalar.kutu({sinif:"ikinci",gir:k=>{$("kKod").value=k;$("katilForm").requestSubmit()},izle:k=>katil(k,"Yönetici")}))}
 if(davetKod){$("kKod").value=davetKod.toUpperCase().slice(0,5);$("kurAlan").hidden=true}
-else{const eski=depo.al("isimSehirOda");if(eski?.kod)odaAc(eski)} // hakem sayfayı yenilerse oda ve puanlar geri gelir
+else if(!izleGel){const eski=depo.al("isimSehirOda");if(eski?.kod)odaAc(eski)} // hakem sayfayı yenilerse oda ve puanlar geri gelir
 
 </script>
-<script src="/burada.js" defer></script>
+<script src="/burada.js?2" defer></script>
 </body>
 </html>

@@ -157,6 +157,7 @@ body.oda{background:radial-gradient(ellipse 90% 60% at 50% 38%,#5a3722,#1f1109) 
 <div id="uyari" role="alert" hidden></div>
 <div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
 <script src="peerjs.min.js"></script>
+<script src="/masalar.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
@@ -387,7 +388,7 @@ function ilerle(){
 }
 /* Süresiz masada bağlantısı kopan oyuncu masayı kilitlemesin */
 function hazirBak(){const p=S?.faz==="oyun"&&S.oy[S.sira];if(p&&!p.bot&&!bagliMi(p)&&!S.bitis){S.bitis=Date.now()+15000;hepsine()}}
-function laf(p,m){const y=String(m.y??"").trim().slice(0,60),n=Date.now();if(!y||n-(laf.son[p.ad]||0)<700)return;laf.son[p.ad]=n;const i=S.oy.indexOf(p);S.oy.forEach(x=>yolla(x.conn,{t:"laf",i,y}))}laf.son={};
+function laf(p,m){const y=String(m.y??"").trim().slice(0,60),n=Date.now();if(!y||n-(laf.son[p.ad]||0)<700)return;laf.son[p.ad]=n;const i=S.oy.indexOf(p);S.oy.forEach(x=>yolla(x.conn,{t:"laf",i,y}));window.Masalar?.yansit({t:"laf",i,y})}laf.son={};
 function komut(p,m){
   if(m.t==="laf")return laf(p,m);
   if(m.t==="tur"&&S.faz==="lobi"){const d=S.oy.filter(x=>x!==p).map(x=>x.tur);let t=p.tur;do t=(t+1)%TUR.length;while(d.includes(t));p.tur=t;return hepsine()}
@@ -400,7 +401,7 @@ function gorunum(p){
     kisi:S.oy.map(x=>({ad:x.ad,tur:x.tur,bot:!!x.bot,var:!!x.bot||bagliMi(x),puan:x.puan,...(oy?{n:x.el.length,acti:x.acti,acilis:x.acilis,ceza:x.ceza,ust:x.atilan.at(-1)??null,gecmis:x.gecmis}:{}),...(ac?{el:x.el}:{})})),
     ...(oy?{el:p.el,ok:S.ok,gosterge:S.gosterge,deste:S.deste.length,yer:S.yer,sira:S.sira,asama:S.asama,aldi:S.sira===b?S.aldi:null,yeniTas:p.yeniTas,olay:S.olay,sonuc:S.sonuc}:{})};
 }
-function hepsine(){if(S.ok)OK=S.ok;S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla()}
+function hepsine(){if(S.ok)OK=S.ok;S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla();window.Masalar?.oda({ad:benim().ad,n:S.oy.filter(p=>!p.bot).length,cok:4,oyunda:S.faz!=="lobi"},()=>{const v=gorunum(benim());v.evSahibi=false;v.izleyici=true;return{t:"gor",v}},true)}
 /* ================= Bağlantı ================= */
 const ONEK="yuzbir-okey-";
 const depo={al(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},yaz(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,typeof v==="string"&&v[0]==="{"?v:JSON.stringify(v))}catch{}}};
@@ -584,7 +585,7 @@ function goster(v){
   v.ayar||={...AYAR};v.baraj||={seri:101,cift:5};const once=V;V=v;sureBitis=Date.now()+v.kalan;if(v.ok)OK=v.ok;
   const masa=v.faz!=="lobi";$("masa").hidden=!masa;$("menu").hidden=masa;$("sonuc").hidden=!["elson","son"].includes(v.faz);if(!$("sonuc").hidden)$("uyari").hidden=true;
   odaRenk();if(!masa){rafEl="";$("sohbet").hidden=$("secenek").hidden=true;return lobiCiz(v)}
-  if(once){sesBak(once,v);if(once.faz==="oyun"&&v.faz!=="oyun")istatYaz(v)}
+  if(once){sesBak(once,v);if(once.faz==="oyun"&&v.faz!=="oyun"&&!v.izleyici)istatYaz(v)}
   rafEsle(v);masaCiz(v);otoBak();if(!$("sonuc").hidden&&(once?.faz!==v.faz||once?.elNo!==v.elNo||!$("sonuc").firstElementChild.childElementCount))sonucCiz(v);
   if(v.olay&&v.olay.no>sonOlay){if(once&&v.faz==="oyun")uyar(v.olay.y,/ceza$/.test(v.olay.y));sonOlay=v.olay.no}
 }
@@ -713,16 +714,17 @@ function giris(){
   const h=el("p","hata",girisHata);h.setAttribute("role","alert");h.hidden=!girisHata;const de=t=>{h.textContent=t;h.hidden=false};
   const al=()=>{const a=ad.value.trim();if(!a){de("Önce adını yaz.");ad.focus();return null}if(!window.Peer){de("Bağlantı dosyası yüklenmedi, sayfayı yenile.");return null}try{localStorage.setItem("okeyAd",a)}catch{}return a};
   const gir=()=>{const a=al(),c=k.value.trim().toUpperCase();if(a&&c)katil(c,a);else if(a)de("Oda kodunu yaz.")},kur=dugme("Masa kur",(kod?"":"ana ")+"tam",()=>{const a=al();if(a)odaAc(a)});
-  $("menu").replaceChildren(vitrin(),el("h1","","101 Okey"),el("p","","Masayı kur, arkadaşlarını çağır. Boş kalan yerlere bilgisayar oturur."),h,ad,...(kod?[k,dugme("Masaya otur","ana tam",gir),kur]:[kur,el("p"),el("p","soluk","Arkadaşın kurduysa kodu yaz:"),k,dugme("Masaya otur","tam",gir)]),istatCiz(),kurallar());
+  const M=window.Masalar,sif=M?[M.sifre()]:[],acik=M?[M.kutu({gir:c=>{k.value=c;gir()},izle:c=>katil(c,"Yönetici")})]:[];
+  $("menu").replaceChildren(vitrin(),el("h1","","101 Okey"),el("p","","Masayı kur, arkadaşlarını çağır. Boş kalan yerlere bilgisayar oturur."),h,ad,...(kod?[k,dugme("Masaya otur","ana tam",gir),...sif,kur]:[...sif,kur,...acik,el("p","soluk","Arkadaşın kurduysa kodu yaz:"),k,dugme("Masaya otur","tam",gir)]),istatCiz(),kurallar());
 }
 async function davet(){
   const url=`${location.origin}${location.pathname}?oda=${V.kod}`;
   if(navigator.share){try{await navigator.share({title:"101 Okey",text:`101'e gel, oda kodu ${V.kod}`,url});return}catch(e){if(e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(url);uyar("Davet linki kopyalandı.")}catch{prompt("Linki kopyala:",url)}
 }
-const eski=new URLSearchParams(location.search).has("oda")?null:depo.al("okeyOda");
+const eski=new URLSearchParams(location.search).has("oda")||location.search.includes("izle=")?null:depo.al("okeyOda");
 giris();if(eski?.kod){S=eski;S.ayar={...AYAR,...S.ayar};S.koyan||={};if(S.ok)OK=S.ok;S.oy.forEach(p=>p.conn=null);odaBaslat();hazirBak()}
 </script>
-<script src="/burada.js" defer></script>
+<script src="/burada.js?2" defer></script>
 </body>
 </html>

@@ -34,8 +34,8 @@ function gorunum(p) {
     kisi: S.oy.map(x => ({ ad: x.ad, tur: x.tur, bot: !!x.bot, var: !!x.bot || !!x.conn, can: x.can, donus: x.donus, donecek: x.donecek, n: x.el.length, kir: x.kir, seri: x.seri, kupa: x.kupa })),
     ...(oy ? { turNo: S.turNo, masa: S.masa, sira: S.sira, sonNo: S.sonNo, yigin: S.yigin, kazanan: S.kazanan, el: p.el, son: S.son && { k: S.son.k, n: S.son.kart.length }, zorunlu: S.faz === "oyna" && S.sira === b && Kural.zorunlu(S, b), tanik: S.faz === "tanik" && Kural.tanikMi(S, b), itiraz: t && { k: t.k, h: t.h, benim: t.oy[b] ?? null }, acilan: S.acilan && { ...S.acilan, kart: S.acilan.kart.map(x => [Kural.tip(x), Kural.uyar(x, S.masa)]) }, cark: S.cark } : {}) };
 }
-function hepsine() { S.oy.forEach(p => yolla(p.conn, { t: "gor", v: gorunum(p) })); sakla() }
-function suratYay(k, e) { S.oy.forEach(p => yolla(p.conn, { t: "surat", k, e })) }
+function hepsine() { S.oy.forEach(p => yolla(p.conn, { t: "gor", v: gorunum(p) })); sakla(); window.Masalar?.oda({ ad: benim().ad, n: S.oy.filter(p => !p.bot).length, cok: 4, oyunda: S.faz !== "lobi" }, () => { const v = gorunum(benim()); v.evSahibi = false; v.izleyici = true; return { t: "gor", v } }, true) }
+function suratYay(k, e) { S.oy.forEach(p => yolla(p.conn, { t: "surat", k, e })); window.Masalar?.yansit({ t: "surat", k, e }) }
 const SURATLAR = ["sirit", "ter", "islik", "goz", "sok", "kiz"];
 function komut(p, m) {
   const i = S.oy.indexOf(p);
@@ -202,7 +202,8 @@ function giris() {
   const h = el("p", "hata", girisHata); h.setAttribute("role", "alert"); h.hidden = !girisHata; const de = t => { h.textContent = t; h.hidden = false; yerlesim() };
   const al = () => { const a = ad.value.trim(); if (!a) { de("Önce adını yaz."); ad.focus(); return null } if (!window.Peer) { de("Bağlantı dosyası yüklenmedi, sayfayı yenile."); return null } yerel.yaz("palavraAd", a); return a };
   const gir = () => { const a = al(), c = k.value.trim().toUpperCase(); if (a && c) katil(c, a); else if (a) de("Oda kodunu yaz.") }, kur = dugme("Masa kur", (kod ? "" : "ana ") + "tam", () => { const a = al(); if (a) odaAc(a) }), ks = el("div", "sira"); ks.append(k, dugme("Masaya otur", kod ? "ana" : "", gir)); ks.style.marginTop = "14px";
-  $("menu").replaceChildren(el("h1", "", "Palavra"), el("p", "", "Yalanı yutturursan yaşarsın. Yakalanırsan çark döner."), h, ad, ...(kod ? [ks, kur] : [kur, ks]), kurallar()); yerlesim();
+  const M = window.Masalar, sif = M ? [M.sifre()] : [], acik = M ? [M.kutu({ gir: c => { k.value = c; gir() }, izle: c => katil(c, "Yönetici") })] : [];
+  $("menu").replaceChildren(el("h1", "", "Palavra"), el("p", "", "Yalanı yutturursan yaşarsın. Yakalanırsan çark döner."), h, ad, ...(kod ? [ks, ...sif, kur] : [...sif, kur, ...acik, ks]), kurallar()); yerlesim();
 }
 async function davet() {
   const url = `${location.origin}${location.pathname}?oda=${V.kod}`;
@@ -212,5 +213,5 @@ async function davet() {
 let acildi = false; try { Sahne.kur($("c"), ses, etiketYeri); acildi = true } catch (e) { console.warn(e); $("menu").replaceChildren(el("h1", "", "Palavra"), el("p", "", "Bu cihazda 3D görüntü açılamadı. Tarayıcıyı güncelleyip ya da başka bir tarayıcıyla tekrar dene.")) }
 if (acildi) {
   document.fonts?.load("40px Palavra", "PapazşığİKQA").then(() => { Sahne.fontGeldi(); if (V && V.faz !== "lobi") { elCiz(V); $("kosKart").src = Sahne.kartUrl[V.masa] } }).catch(() => { });
-  const eski = new URLSearchParams(location.search).has("oda") ? null : depo.al("palavraOda"); giris(); if (eski?.kod) { S = eski; S.oy.forEach(p => p.conn = null); if (S.bitis) S.bitis = Math.max(S.bitis, Date.now() + 1500); odaBaslat() }
+  const eski = new URLSearchParams(location.search).has("oda") || location.search.includes("izle=") ? null : depo.al("palavraOda"); giris(); if (eski?.kod) { S = eski; S.oy.forEach(p => p.conn = null); if (S.bitis) S.bitis = Math.max(S.bitis, Date.now() + 1500); odaBaslat() }
 }

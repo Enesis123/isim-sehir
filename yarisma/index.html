@@ -92,6 +92,7 @@ details summary{font-weight:700;min-height:44px;display:flex;align-items:center;
 </div>
 <div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
 <script src="peerjs.min.js"></script>
+<script src="/masalar.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
@@ -283,7 +284,7 @@ function gorunum(p){
     kisi:S.oy.map(x=>({ad:x.ad,tur:x.tur,puan:x.puan,var:bagliMi(x),kilit:x.kilit,bilen:x.bilen,...(ac?{secim:x.secim,kazanc:x.kazanc,bonus:x.bonus}:{})})),
     ...(f==="soru"||ac?{soru:q.s,siklar:q.c,secim:p.secim,kilit:p.kilit,gizli:p.gizli,cift:p.cift,anket:p.anket,joker:p.joker,dogru:ac?q.d:null}:{})};
 }
-function hepsine(){S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla()}
+function hepsine(){S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla();window.Masalar?.oda({ad:benim().ad,n:S.oy.length,cok:ENCOK,oyunda:S.faz!=="lobi"},()=>{const v=gorunum(benim());v.evSahibi=false;v.izleyici=true;return{t:"gor",v}},true)}
 /* ================= Bağlantı ================= */
 const ONEK="milyonluk-sahne-";
 const depo={al(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},yaz(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,typeof v==="string"&&v[0]==="{"?v:JSON.stringify(v))}catch{}}};
@@ -428,7 +429,8 @@ function giris(){
   const h=el("p","hata",girisHata);h.setAttribute("role","alert");h.hidden=!girisHata;const de=t=>{h.textContent=t;h.hidden=false};
   const al=()=>{const a=ad.value.trim();if(!a){de("Önce adını yaz.");ad.focus();return null}if(!window.Peer){de("Bağlantı dosyası yüklenmedi, sayfayı yenile.");return null}yerel.yaz("yarisAd",a);return a};
   const gir=()=>{const a=al(),c=k.value.trim().toUpperCase();if(a&&c)katil(c,a);else if(a)de("Oda kodunu yaz.")},kur=dugme("Yarışma kur",kod?"tam":"ana",()=>{const a=al();if(a)odaAc(a)});
-  $("panel").replaceChildren(el("h1","","Milyonluk Sahne"),el("p","","4 yarışmacı, 12 soru, 1 milyonluk ödül. En çok parayı toplayan kazanır."),h,ad,...(kod?[k,dugme("Yarışmaya katıl","ana",gir),kur]:[kur,el("p"),el("p","soluk","Arkadaşın kurduysa kodu yaz:"),k,dugme("Yarışmaya katıl","tam",gir)]),kurallar());
+  const M=window.Masalar,sif=M?[M.sifre()]:[],acik=M?[M.kutu({gir:c=>{k.value=c;gir()},izle:c=>katil(c,"Yönetici")})]:[];
+  $("panel").replaceChildren(el("h1","","Milyonluk Sahne"),el("p","","4 yarışmacı, 12 soru, 1 milyonluk ödül. En çok parayı toplayan kazanır."),h,ad,...(kod?[k,dugme("Yarışmaya katıl","ana",gir),...sif,kur]:[...sif,kur,...acik,el("p","soluk","Arkadaşın kurduysa kodu yaz:"),k,dugme("Yarışmaya katıl","tam",gir)]),kurallar());
 }
 function soruPanel(){
   panelde=true;
@@ -447,9 +449,9 @@ async function davet(){
   try{await navigator.clipboard.writeText(url);alert("Davet linki kopyalandı.")}catch{prompt("Linki kopyala:",url)}
 }
 $("barKod").onclick=()=>davet();$("barCik").onclick=cikis;
-const eski=new URLSearchParams(location.search).has("oda")?null:depo.al("yarisOda");
+const eski=new URLSearchParams(location.search).has("oda")||location.search.includes("izle=")?null:depo.al("yarisOda");
 giris();if(eski?.kod){S=eski;S.oy.forEach(p=>p.conn=null);odaBaslat()}
 </script>
-<script src="/burada.js" defer></script>
+<script src="/burada.js?2" defer></script>
 </body>
 </html>

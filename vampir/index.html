@@ -138,6 +138,7 @@ details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
 </div>
 <div id="bag" role="status" hidden>Bağlantı koptu, yeniden bağlanıyor…</div>
 <script src="peerjs.min.js"></script>
+<script src="/masalar.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const NS="http://www.w3.org/2000/svg";
@@ -331,7 +332,7 @@ function gorunum(p){
     sonuc:S.faz==="oysonuc"||son?S.sonuc:null,kazanan:S.kazanan,kacti:!!S.kacti,log:son?S.log:null});
   return v;
 }
-function hepsine(){S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla()}
+function hepsine(){S.oy.forEach(p=>yolla(p.conn,{t:"gor",v:gorunum(p)}));sakla();window.Masalar?.oda({ad:benim().ad,n:S.oy.length,cok:ENCOK,oyunda:S.faz!=="lobi"},()=>{const v=gorunum(benim());v.evSahibi=false;v.izleyici=true;return{t:"gor",v}},true)}
 
 /* ================= Bağlantı ================= */
 const ONEK="mahallede-vampir-";
@@ -417,7 +418,8 @@ function giris(){
     if(!window.Peer){h.textContent="Bağlantı dosyası yüklenmedi, sayfayı yenile.";h.hidden=false;return null}try{localStorage.setItem("vampirAd",a)}catch{}return a};
   const gir=()=>{const a=al(),c=k.value.trim().toUpperCase();if(a&&c)katil(c,a);else if(a){h.textContent="Oda kodunu yaz.";h.hidden=false}};
   const kur=dugme("Mahalle kur",kod?"tam":"ana",()=>{const a=al();if(a)odaAc(a)});
-  $("icerik").replaceChildren(el("h1","","Mahallede Vampir Var"),el("p","","Komşulardan biri geceleri kapı kapı dolaşıp ısırıyor. Kim olduğunu bulun."),h,ad,...(kod?[k,dugme("Mahalleye gir","ana",gir),kur]:[kur,el("p","soluk","Arkadaşların kurduysa kodu yaz:"),k,dugme("Mahalleye gir","tam",gir)]),kurallar());
+  const MM=window.Masalar,sif=MM?[MM.sifre()]:[],acik=MM?[MM.kutu({gir:c=>{k.value=c;gir()},izle:c=>katil(c,"Yönetici")})]:[];
+  $("icerik").replaceChildren(el("h1","","Mahallede Vampir Var"),el("p","","Komşulardan biri geceleri kapı kapı dolaşıp ısırıyor. Kim olduğunu bulun."),h,ad,...(kod?[k,dugme("Mahalleye gir","ana",gir),...sif,kur]:[...sif,kur,...acik,el("p","soluk","Arkadaşların kurduysa kodu yaz:"),k,dugme("Mahalleye gir","tam",gir)]),kurallar());
 }
 function kurallar(){
   const d=el("details"),u=el("ul");d.append(el("summary","","Nasıl oynanır?"),u);
@@ -522,10 +524,10 @@ async function davet(){
   try{await navigator.clipboard.writeText(url);alert("Davet linki kopyalandı.")}catch{prompt("Linki kopyala:",url)}
 }
 GENIS.addEventListener("change",()=>{if(V){M.imza="";goster({...V,kalan:sureBitis-Date.now()})}else if(!K)giris()});
-const eski=new URLSearchParams(location.search).has("oda")?null:depo.al("vampirOda");
+const eski=new URLSearchParams(location.search).has("oda")||location.search.includes("izle=")?null:depo.al("vampirOda");
 giris();
 if(eski?.kod){S=eski;S.oy.forEach(p=>p.conn=null);S.kisi=S.kisi.map(x=>x.bot?x:S.oy.find(p=>p.kimlik===x.kimlik)||x);odaBaslat()}
 </script>
-<script src="/burada.js" defer></script>
+<script src="/burada.js?2" defer></script>
 </body>
 </html>
