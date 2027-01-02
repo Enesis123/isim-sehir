@@ -526,5 +526,6 @@ const eski=new URLSearchParams(location.search).has("oda")?null:depo.al("vampirO
 giris();
 if(eski?.kod){S=eski;S.oy.forEach(p=>p.conn=null);S.kisi=S.kisi.map(x=>x.bot?x:S.oy.find(p=>p.kimlik===x.kimlik)||x);odaBaslat()}
 </script>
+<script src="/burada.js" defer></script>
 </body>
 </html>
